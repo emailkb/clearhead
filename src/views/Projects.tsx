@@ -12,7 +12,7 @@ import { QuickAdd } from './NextActions'
 
 export function Projects() {
   const [, id] = useRoute()
-  return id ? <ProjectDetail id={id} /> : <ProjectList />
+  return id && id !== 'stalled' ? <ProjectDetail id={id} /> : <ProjectList initial={id === 'stalled' ? 'stalled' : 'active'} />
 }
 
 function NewProjectSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -78,9 +78,8 @@ function ProjectCard({ p }: { p: Project }) {
   )
 }
 
-function ProjectList() {
+function ProjectList({ initial }: { initial: 'active' | 'stalled' }) {
   const data = useStore()
-  const initial = window.location.hash.includes('filter=stalled') ? 'stalled' : 'active'
   const [tab, setTab] = useState<'active' | 'stalled' | 'someday' | 'done'>(initial)
   const [open, setOpen] = useState(false)
   let list = data.projects.filter((p) =>

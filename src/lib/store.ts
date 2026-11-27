@@ -269,17 +269,17 @@ export const useStore = create<Store>()(
         importData: (d) => {
           snap()
           const base = emptyData()
-          set({ ...base, ...d, settings: { ...base.settings, ...d.settings } })
+          set({ ...base, ...d, settings: { ...base.settings, ...d.settings, sample: false } })
         },
         resetAll: () => {
           snap()
-          set({ ...emptyData(), settings: { ...DEFAULT_SETTINGS, onboarded: true, theme: get().settings.theme } })
+          set({ ...emptyData(), settings: { ...DEFAULT_SETTINGS, onboarded: true, sample: false, theme: get().settings.theme } })
           get().toast('All data cleared', true)
         },
         loadSample: () => {
           snap()
           const sample = sampleData()
-          set({ ...sample, settings: { ...sample.settings, theme: get().settings.theme, onboarded: true } })
+          set({ ...sample, settings: { ...sample.settings, theme: get().settings.theme, onboarded: true, sample: true } })
         },
 
         toast: (message, undo = false) => {

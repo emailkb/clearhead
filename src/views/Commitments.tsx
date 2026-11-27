@@ -50,7 +50,7 @@ export function Commitments() {
     <>
       <PageHeader kicker="hard-copy system" title="Current Commitments" icon={<ScrollText size={26} />}
         subtitle="Everything you’ve committed to, on paper-ready pages. Cut it by person, project, area or dates — then print or save as PDF."
-        actions={<Button variant="primary" onClick={() => window.print()}><Printer size={16} />Print</Button>} />
+        actions={<Button variant="primary" aria-label="Print commitments" onClick={() => window.print()}><Printer size={16} />Print</Button>} />
 
       <Card className="mb-5 p-4 space-y-4 no-print">
         <div className="flex flex-wrap gap-1.5">

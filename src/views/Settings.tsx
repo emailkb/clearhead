@@ -130,8 +130,8 @@ export function Settings() {
             <Button onClick={exportJson}><Download size={16} />Export JSON</Button>
             <Button onClick={() => fileRef.current?.click()}><Upload size={16} />Import JSON</Button>
             <input ref={fileRef} type="file" accept="application/json" hidden onChange={(e) => { const f = e.target.files?.[0]; if (f) importJson(f); e.target.value = '' }} />
-            <Button variant="soft" onClick={() => { if (confirm('Replace your data with the sample set? (You can undo right after.)')) { s.loadSample(); s.toast('Sample data loaded', true) } }}><Sparkles size={16} />Load sample data</Button>
-            <Button variant="ghost" className="text-red" onClick={() => { if (confirm('Delete all data on this device? You can undo right after.')) s.resetAll() }}><Trash2 size={16} />Reset everything</Button>
+            <ConfirmButton variant="soft" confirmLabel="Replace my data with the sample?" onConfirm={() => { s.loadSample(); s.toast('Sample data loaded', true) }}><Sparkles size={16} />Load sample data</ConfirmButton>
+            <ConfirmButton variant="ghost" className="text-red" confirmLabel="Delete everything? Tap again" onConfirm={() => s.resetAll()}><Trash2 size={16} />Reset everything</ConfirmButton>
           </div>
         </Card>
       </Section>
@@ -156,4 +156,11 @@ function Bookmarklet() {
     ref.current?.setAttribute('href', code)
   }, [])
   return <a ref={ref} onClick={(e) => e.preventDefault()} className="ml-1 inline-flex items-center gap-1 rounded-lg bg-ink px-2.5 py-1 text-[13px] font-medium text-on-ink cursor-grab">+ Clearhead</a>
+}
+
+/** Two-step button: the first click arms it for a few seconds, the second confirms. */
+function ConfirmButton({ onConfirm, confirmLabel, children, ...rest }: { onConfirm: () => void; confirmLabel: string; children: React.ReactNode } & Omit<React.ComponentProps<typeof Button>, 'onClick'>) {
+  const [armed, setArmed] = useState(false)
+  useEffect(() => { if (!armed) return; const t = setTimeout(() => setArmed(false), 4000); return () => clearTimeout(t) }, [armed])
+  return <Button {...rest} variant={armed ? 'danger' : rest.variant} onClick={() => { if (armed) { setArmed(false); onConfirm() } else setArmed(true) }}>{armed ? confirmLabel : children}</Button>
 }

@@ -75,6 +75,7 @@ function Welcome() {
 export function Today() {
   const [selected, setSelected] = useState(today())
   const onboarded = useStore((s) => s.settings.onboarded)
+  const isSample = useStore((s) => !!s.settings.sample)
   const data = useStore()
   const menu = sortActions(data.actions.filter((a) => isAvailable(a) && a.dateKind !== 'startBy'), 'priority', data).slice(0, 6)
   const t = today()
@@ -82,6 +83,13 @@ export function Today() {
     <>
       <PageHeader kicker={fmtDate(t, { weekday: true })} title={greeting()} subtitle="Here’s your current view — flags first, then the day, then your menu of options." />
       {!onboarded && <Welcome />}
+      {isSample && (
+        <div className="mb-4 flex flex-wrap items-center gap-3 rounded-2xl border border-dashed border-ink/40 bg-ink-soft/50 px-4 py-2.5 text-[13px] anim-rise">
+          <Sparkles size={16} className="text-ink shrink-0" />
+          <span className="flex-1 min-w-48"><b>Sample week.</b> These projects, people and actions are examples, so explore and change anything. Clear them when you’re ready to use Clearhead for real.</span>
+          <Button size="sm" variant="secondary" onClick={() => store().resetAll()}>Clear sample data</Button>
+        </div>
+      )}
       <div className="space-y-2 mb-6">
         <MissedCalendarCoach />
         <Flags />

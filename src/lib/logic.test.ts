@@ -145,3 +145,18 @@ describe('table rows', () => {
     expect(sorted.map((r) => r.id)).toEqual(['w', 'a'])
   })
 })
+
+import { parseHash, toHash } from './router'
+
+describe('router', () => {
+  it('uses plain #name hashes and still reads legacy #/paths', () => {
+    expect(toHash('/')).toBe('#today')
+    expect(toHash('/projects/ab-12')).toBe('#projects-ab-12')
+    expect(toHash('#/find?q=x')).toBe('#find')
+    expect(parseHash('#projects-ab-12')).toEqual(['projects', 'ab-12'])
+    expect(parseHash('#calendar-2026-03-15')).toEqual(['calendar', '2026-03-15'])
+    expect(parseHash('#/people/x?y=1')).toEqual(['people', 'x'])
+    expect(parseHash('')).toEqual([])
+    expect(parseHash('#today')).toEqual([])
+  })
+})

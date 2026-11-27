@@ -9,6 +9,8 @@ interface UI {
   /** Sketch: "Done? → Project complete ☐ / What's the next action? ___" */
   followUpProjectId: ID | null
   /** Open the Communication composer, optionally pre-filled. */
+  /** Query handed from the command palette to the Find page. */
+  findQuery: string
   compose: { subject?: string; personId?: ID; projectId?: ID; fromActionId?: ID } | null
   set: (p: Partial<Omit<UI, 'set'>>) => void
 }
@@ -19,6 +21,7 @@ export const useUI = create<UI>()((set) => ({
   editActionId: null,
   followUpProjectId: null,
   compose: null,
+  findQuery: '',
   set: (p) => set(p),
 }))
 

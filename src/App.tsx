@@ -27,7 +27,7 @@ import { PostIt } from './components/PostIt'
 import { useAlarms } from './lib/useAlarms'
 import { sharedText } from './lib/extras'
 import { store } from './lib/store'
-import { go } from './lib/router'
+import { go, installLinkInterceptor } from './lib/router'
 
 // Guards so React StrictMode's double effects don't capture twice.
 let shareHandled = false
@@ -39,7 +39,7 @@ function useShareTarget() {
     if (shareHandled || !window.location.search) return
     shareHandled = true
     const text = sharedText(window.location.search)
-    if (text) { store().capture(text, 'share'); store().toast('Shared item added to In'); window.location.hash = '#/in' }
+    if (text) { store().capture(text, 'share'); store().toast('Shared item added to In'); go('/in') }
     history.replaceState(null, '', window.location.pathname + window.location.hash)
   }, [])
 }
@@ -55,26 +55,50 @@ function CaptureRoute() {
   return null
 }
 
+/** Theme: explicit app choice → host's data-theme (embedding viewers) → OS preference. */
 function useTheme() {
   const theme = useStore((s) => s.settings.theme)
   useEffect(() => {
+    const root = document.documentElement
     const mq = window.matchMedia('(prefers-color-scheme: dark)')
-    const apply = () => document.documentElement.classList.toggle('dark', theme === 'dark' || (theme === 'system' && mq.matches))
+    const apply = () => {
+      const host = root.getAttribute('data-theme')
+      const dark = theme === 'dark' || (theme === 'system' && (host ? host === 'dark' : mq.matches))
+      root.classList.toggle('dark', dark)
+    }
     apply()
     mq.addEventListener('change', apply)
-    return () => mq.removeEventListener('change', apply)
+    const mo = new MutationObserver(apply)
+    mo.observe(root, { attributes: true, attributeFilter: ['data-theme'] })
+    return () => { mq.removeEventListener('change', apply); mo.disconnect() }
   }, [theme])
+}
+
+/** Embedded in a frame (e.g. a sandboxed preview): printing is unavailable there, so print controls hide. */
+const framed = (() => { try { return window.self !== window.top } catch { return true } })()
+
+let demoSeeded = false
+/** Demo builds (VITE_DEMO=1) open on the sample week for first-time visitors, clearly labelled. */
+function useDemoSeed() {
+  useEffect(() => {
+    if (demoSeeded || !import.meta.env.VITE_DEMO) return
+    demoSeeded = true
+    const s = store()
+    if (!s.settings.onboarded && !s.actions.length && !s.inbox.length && !s.projects.length) s.loadSample()
+  }, [])
 }
 
 const ROUTES: Record<string, () => React.ReactElement | null> = {
   '': Today, in: InBasket, process: Process, next: NextActions, projects: Projects, waiting: Waiting,
   someday: Someday, calendar: Calendar, people: People, meetings: Meetings, communicate: Communicate,
-  areas: Areas, reference: Reference, review: Review, find: Find, settings: Settings,
+  areas: Areas, reference: Reference, review: Review, find: Find, preferences: Settings, settings: Settings,
   coaching: Coaching, commitments: Commitments, capture: CaptureRoute,
 }
 
 export default function App() {
   useTheme()
+  useDemoSeed()
+  useEffect(() => { document.documentElement.classList.toggle('framed', framed); return installLinkInterceptor() }, [])
   useAlarms()
   useShareTarget()
   const [section = ''] = useRoute()

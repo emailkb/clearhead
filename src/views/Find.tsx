@@ -11,7 +11,7 @@ const KIND_LABEL: Record<HitKind, string> = { inbox: 'In', action: 'Action', pro
 /** Sketch: FIND — by person · by keyword · by date · by project · by area · by date range. */
 export function Find() {
   const data = useStore()
-  const initialQ = new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('q') ?? ''
+  const initialQ = ui().findQuery || new URLSearchParams(window.location.hash.split('?')[1] ?? '').get('q') || ''
   const [q, setQ] = useState(initialQ)
   const [personId, setPersonId] = useState('')
   const [projectId, setProjectId] = useState('')

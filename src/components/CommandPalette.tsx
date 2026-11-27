@@ -44,7 +44,7 @@ export function CommandPalette() {
           else go(h.href.slice(1))
         },
       }))
-      out.push({ key: 'find', label: `Advanced find for “${q.trim()}”`, sub: 'Filter by person, project, area, dates', icon: Search, run: () => go(`/find?q=${encodeURIComponent(q.trim())}`) })
+      out.push({ key: 'find', label: `Advanced find for “${q.trim()}”`, sub: 'Filter by person, project, area, dates', icon: Search, run: () => { ui().set({ findQuery: q.trim() }); go('/find') } })
     }
     return out
   }, [open, q, data])

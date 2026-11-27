@@ -96,7 +96,7 @@ function Sidebar({ section }: { section: string }) {
           </div>
         ))}
       </nav>
-      <a href="#/settings" className={cx('flex items-center gap-3 rounded-xl px-3 h-9 text-[13.5px] font-medium', section === 'settings' ? 'bg-surface text-fg shadow-card' : 'text-muted hover:text-fg')}>
+      <a href="#/preferences" className={cx('flex items-center gap-3 rounded-xl px-3 h-9 text-[13.5px] font-medium', section === 'preferences' ? 'bg-surface text-fg shadow-card' : 'text-muted hover:text-fg')}>
         <Settings size={17} />Settings
       </a>
     </aside>
@@ -144,7 +144,7 @@ function MoreSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
           </div>
         ))}
         <div className="grid grid-cols-3 gap-2">
-          <MoreTile item={{ href: '/settings', label: 'Settings', icon: Settings, match: 'settings' }} onClose={onClose} />
+          <MoreTile item={{ href: '/preferences', label: 'Settings', icon: Settings, match: 'preferences' }} onClose={onClose} />
         </div>
       </div>
     </Sheet>

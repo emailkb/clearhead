@@ -224,6 +224,8 @@ export interface Settings {
   /** Coaching model pinned on screen like a Post-it. */
   postIt?: CoachModel | null
   actionView?: 'list' | 'table'
+  /** True while the store holds the bundled sample week (shows a banner). */
+  sample?: boolean
 }
 
 export type CoachModel = 'process' | 'planning' | 'review'

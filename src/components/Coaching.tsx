@@ -16,7 +16,7 @@ export function Flags() {
   const sinceReview = useStore((s) => daysSinceReview(s))
   const flags: { text: React.ReactNode; href: string; tone: 'red' | 'amber' | 'ink' }[] = []
   if (inbox) flags.push({ text: <>You have <b>{inbox}</b> item{inbox > 1 ? 's' : ''} to process in your in-basket</>, href: '#/process', tone: 'red' })
-  if (noNext) flags.push({ text: <>You have <b>{noNext}</b> project{noNext > 1 ? 's' : ''} with no next action defined</>, href: '#/projects?filter=stalled', tone: 'red' })
+  if (noNext) flags.push({ text: <>You have <b>{noNext}</b> project{noNext > 1 ? 's' : ''} with no next action defined</>, href: '#/projects/stalled', tone: 'red' })
   if (lateWaiting) flags.push({ text: <><b>{lateWaiting}</b> waiting-for item{lateWaiting > 1 ? 's are' : ' is'} past the expected date — time to nudge</>, href: '#/waiting', tone: 'amber' })
   if (someday) flags.push({ text: <><b>{someday}</b> someday/maybe idea{someday > 1 ? 's are' : ' is'} ready to reconsider</>, href: '#/someday', tone: 'ink' })
   if (sinceReview === null || sinceReview >= 7) flags.push({ text: sinceReview === null ? <>You haven’t done a weekly de-brief yet</> : <>Last weekly de-brief was <b>{sinceReview} days</b> ago</>, href: '#/review', tone: 'amber' })
