@@ -33,6 +33,11 @@ The original sketches were drawn in **blue, red and green marker on "All-purpose
 | Reference lists | **Reference & Checklists** (checklists are resettable) |
 | Weekly De-briefing | **Weekly De-brief** (11 guided steps with inline tools) |
 | Coaching messages: "calendar is for items that expire" → move / cancel / reschedule | Coaching cards on **Today** |
+| Grid sheet: entry date · outcome/activity · project · focus area · expected by (whom) / delegated · due · must start by · done | **Next Actions → Table** (actions + delegated items, sortable columns) |
+| Features: "Alarm" | **Settings → Alarms**: chime + notification before time-specific items and meetings (while the app is open) |
+| Features: "Tag any file/location/activity → in-basket" | Install as an app → it appears in the phone's **Share** sheet (Web Share Target, where supported); desktop **bookmarklet** in Settings |
+| Coaching models: "like a Post-it on screen" | **Coaching** page; pin a model and it floats over every screen |
+| Features: "Generates complete hard-copy systems" + Views (sets): current commitments | **Commitments**: printable pack, sliced by person / project / area / dates |
 | Features: list sorting (due, priority, project, age, size, personal vs professional), global search, rules-based customization, print any view, retrospective archive/log | Next Actions sort/filters · **Find** + ⌘K · Settings → Rules · print buttons · Calendar → Log |
 
 ## Run it
@@ -58,3 +63,5 @@ Vite 8 · React 19 · TypeScript 5.9 · Tailwind CSS 4 · Zustand 5 (persisted) 
 ## Keyboard
 
 `C` capture · `⌘K` / `/` find · `G` then `T/I/N/P/W/C/R/S/M/F` to jump · `Y`/`N` while processing.
+
+On phones: swipe an action **right** to complete it, **left** to delegate it.

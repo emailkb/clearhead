@@ -1,10 +1,11 @@
 import { useEffect, useRef, useState } from 'react'
-import { Archive, ArrowLeft, BookOpen, Check, Clock, FolderKanban, Hourglass, ListChecks, Pause, Play, SkipForward, Sparkles, Trash2, Users, Workflow, Zap } from 'lucide-react'
+import { Archive, ArrowLeft, Pin, BookOpen, Check, Clock, FolderKanban, Hourglass, ListChecks, Pause, Play, SkipForward, Sparkles, Trash2, Users, Workflow, Zap } from 'lucide-react'
 import { store, uid, useStore } from '../lib/store'
 import { go } from '../lib/router'
 import type { CommMethod, ID, InItem, SomedayReview } from '../lib/types'
 import { ActionForm, AreaSelect, blankDraft, VerbChips, withVerb, type ActionDraft } from '../components/ActionForm'
 import { openComm } from '../components/GlobalSheets'
+import { buzz, chime } from '../lib/useAlarms'
 import { Button, Card, Empty, Field, Hand, Input, PageHeader, Segmented, Select, Textarea, cx } from '../components/ui'
 
 type Step = 'actionable' | 'not' | 'someday' | 'reference' | 'multi' | 'project' | 'next' | 'twomin' | 'doit' | 'who' | 'delegate' | 'defer'
@@ -79,7 +80,7 @@ function TwoMinuteTimer({ seconds, onDone, onLonger }: { seconds: number; onDone
     ref.current = window.setInterval(() => setLeft((l) => Math.max(0, l - 1)), 1000)
     return () => { if (ref.current) clearInterval(ref.current) }
   }, [running])
-  useEffect(() => { if (left === 0 && navigator.vibrate) navigator.vibrate(200) }, [left])
+  useEffect(() => { if (left === 0) { buzz(200); chime() } }, [left])
   const pct = left / seconds
   const r = 54
   const c = 2 * Math.PI * r
@@ -111,6 +112,7 @@ export function Process() {
   const people = useStore((s) => s.people)
   const lists = useStore((s) => s.lists)
   const twoMin = useStore((s) => s.settings.twoMinuteSeconds)
+  const postIt = useStore((s) => s.settings.postIt ?? null)
   const [skipped, setSkipped] = useState<ID[]>([])
   const queue = [...inbox.filter((i) => !skipped.includes(i.id)), ...inbox.filter((i) => skipped.includes(i.id))]
   const item: InItem | undefined = queue[0]
@@ -229,6 +231,7 @@ export function Process() {
             <div className="mt-3 flex flex-wrap items-center gap-2">
               {history.length > 0 && <Button size="sm" variant="ghost" onClick={back}><ArrowLeft size={14} />Back</Button>}
               <Button size="sm" variant="ghost" onClick={() => setSkipped((s) => [...s, item.id])} disabled={inbox.length < 2}><SkipForward size={14} />Later</Button>
+              <Button size="sm" variant="ghost" onClick={() => store().setSettings({ postIt: postIt === 'process' ? null : 'process' })}><Pin size={14} />{postIt === 'process' ? 'Unpin guide' : 'Pin guide'}</Button>
               <span className="ml-auto lg:hidden text-xs text-muted">{FLOW.find((f) => f.key === stepToFlow(step))?.label}</span>
             </div>
           </Card>

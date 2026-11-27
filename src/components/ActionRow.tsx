@@ -1,4 +1,5 @@
-import { Clock, FolderKanban, Repeat, User, Zap } from 'lucide-react'
+import { useRef, useState } from 'react'
+import { Check, Clock, FolderKanban, Repeat, User, Users, Zap } from 'lucide-react'
 import type { Action } from '../lib/types'
 import { store, useStore } from '../lib/store'
 import { ui } from '../lib/ui'
@@ -37,13 +38,45 @@ export function ActionRow({ a, showContext = true, showProject = true, compact }
   const people = useStore((s) => s.people)
   const names = a.personIds.map((id) => people.find((p) => p.id === id)?.name).filter(Boolean)
   const done = !!a.doneAt
+  // Swipe (touch only): right → complete, left → delegate. Vertical scrolling stays native.
+  const [dx, setDx] = useState(0)
+  const touch = useRef<{ x: number; y: number; lock?: 'h' | 'v' } | null>(null)
+  const swiped = useRef(false)
+  const TH = 80
+  const onTouchStart = (e: React.TouchEvent) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; swiped.current = false }
+  const onTouchMove = (e: React.TouchEvent) => {
+    const t = touch.current
+    if (!t) return
+    const mx = e.touches[0].clientX - t.x, my = e.touches[0].clientY - t.y
+    if (!t.lock) t.lock = Math.abs(mx) > 10 && Math.abs(mx) > Math.abs(my) ? 'h' : Math.abs(my) > 10 ? 'v' : undefined
+    if (t.lock === 'h') setDx(Math.max(-130, Math.min(130, mx)))
+  }
+  const onTouchEnd = () => {
+    if (touch.current?.lock === 'h') swiped.current = true
+    if (dx > TH) completeAction(a)
+    else if (dx < -TH) ui().set({ compose: { subject: a.title, personId: a.personIds[0], projectId: a.projectId, fromActionId: a.id } })
+    setDx(0); touch.current = null
+  }
+  const open = () => { if (swiped.current) { swiped.current = false; return } ui().set({ editActionId: a.id }) }
   return (
+    <div className="relative overflow-hidden">
+      {dx !== 0 && (
+        <div className={cx('absolute inset-0 flex items-center px-5 text-sm font-semibold', dx > 0 ? 'justify-start bg-green text-on-ink' : 'justify-end bg-amber text-on-ink')}>
+          {dx > 0 ? <span className={cx('flex items-center gap-1.5 transition', dx > TH ? 'scale-110' : 'opacity-70')}><Check size={18} />{done ? 'Undo' : 'Done'}</span>
+            : <span className={cx('flex items-center gap-1.5 transition', -dx > TH ? 'scale-110' : 'opacity-70')}>Delegate<Users size={18} /></span>}
+        </div>
+      )}
     <div
       role="button"
       tabIndex={0}
-      onClick={() => ui().set({ editActionId: a.id })}
+      onClick={open}
       onKeyDown={(e) => e.key === 'Enter' && ui().set({ editActionId: a.id })}
-      className={cx('group flex items-start gap-3 px-3.5 cursor-pointer transition hover:bg-surface-2/70 focus-visible:bg-surface-2 outline-none', compact ? 'py-2' : 'py-3')}
+      onTouchStart={onTouchStart}
+      onTouchMove={onTouchMove}
+      onTouchEnd={onTouchEnd}
+      onTouchCancel={() => { setDx(0); touch.current = null }}
+      style={{ transform: dx ? `translateX(${dx}px)` : undefined, transition: dx ? 'none' : 'transform .2s ease', touchAction: 'pan-y' }}
+      className={cx('group relative flex items-start gap-3 bg-surface px-3.5 cursor-pointer transition-colors hover:bg-surface-2 focus-visible:bg-surface-2 outline-none', compact ? 'py-2' : 'py-3')}
     >
       <div className="pt-0.5">
         <CheckCircle checked={done} onChange={() => completeAction(a)} label={`Complete ${a.title}`} color={area?.color} />
@@ -63,6 +96,7 @@ export function ActionRow({ a, showContext = true, showProject = true, compact }
         </div>
       </div>
       {area && <span className="mt-1.5 size-2 rounded-full shrink-0" style={{ background: area.color }} title={area.title} />}
+    </div>
     </div>
   )
 }

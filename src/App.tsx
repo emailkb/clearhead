@@ -21,6 +21,39 @@ import { Review } from './views/Review'
 import { Find } from './views/Find'
 import { Settings } from './views/Settings'
 import { Empty } from './components/ui'
+import { Coaching } from './views/Coaching'
+import { Commitments } from './views/Commitments'
+import { PostIt } from './components/PostIt'
+import { useAlarms } from './lib/useAlarms'
+import { sharedText } from './lib/extras'
+import { store } from './lib/store'
+import { go } from './lib/router'
+
+// Guards so React StrictMode's double effects don't capture twice.
+let shareHandled = false
+let lastCaptureHash = ''
+
+/** Web Share Target lands on `./?title&text&url` — drop it into the in-basket. */
+function useShareTarget() {
+  useEffect(() => {
+    if (shareHandled || !window.location.search) return
+    shareHandled = true
+    const text = sharedText(window.location.search)
+    if (text) { store().capture(text, 'share'); store().toast('Shared item added to In'); window.location.hash = '#/in' }
+    history.replaceState(null, '', window.location.pathname + window.location.hash)
+  }, [])
+}
+
+/** Bookmarklet / deep link: `#/capture?title=…&url=…` (or `text=`). */
+function CaptureRoute() {
+  useEffect(() => {
+    const h = window.location.hash
+    const text = sharedText(h.split('?')[1] ?? '')
+    if (text && h !== lastCaptureHash) { lastCaptureHash = h; store().capture(text, 'share'); store().toast('Captured to In') }
+    go('/in')
+  }, [])
+  return null
+}
 
 function useTheme() {
   const theme = useStore((s) => s.settings.theme)
@@ -33,14 +66,17 @@ function useTheme() {
   }, [theme])
 }
 
-const ROUTES: Record<string, () => React.ReactElement> = {
+const ROUTES: Record<string, () => React.ReactElement | null> = {
   '': Today, in: InBasket, process: Process, next: NextActions, projects: Projects, waiting: Waiting,
   someday: Someday, calendar: Calendar, people: People, meetings: Meetings, communicate: Communicate,
   areas: Areas, reference: Reference, review: Review, find: Find, settings: Settings,
+  coaching: Coaching, commitments: Commitments, capture: CaptureRoute,
 }
 
 export default function App() {
   useTheme()
+  useAlarms()
+  useShareTarget()
   const [section = ''] = useRoute()
   const runTicklers = useStore((s) => s.runTicklers)
 
@@ -61,6 +97,7 @@ export default function App() {
       <FollowUpSheet />
       <ComposeSheet />
       <CommandPalette />
+      <PostIt />
       <Toasts />
     </Shell>
   )

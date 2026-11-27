@@ -104,3 +104,44 @@ describe('selectors', () => {
     expect(sortActions([mk('b'), mk('a', 2), mk('c', 1)], 'priority', d).map((a) => a.title)).toEqual(['c', 'a', 'b'])
   })
 })
+
+import { dueAlarms, sharedText, sortRows, tableRows } from './extras'
+
+describe('alarms', () => {
+  const d = emptyData()
+  d.actions = [
+    { id: 'a', title: 'Call', dateKind: 'on', date: '2026-03-15', time: '14:00', personIds: [], createdAt: '' },
+    { id: 'b', title: 'Done one', dateKind: 'on', date: '2026-03-15', time: '14:00', personIds: [], createdAt: '', doneAt: 'x' },
+  ]
+  const at = (h: number, m: number) => new Date(2026, 2, 15, h, m)
+  it('fires within the lead window, once', () => {
+    expect(dueAlarms(d, at(13, 40), 10, new Set())).toHaveLength(0)
+    const fired = dueAlarms(d, at(13, 52), 10, new Set())
+    expect(fired.map((x) => x.title)).toEqual(['Call'])
+    expect(dueAlarms(d, at(13, 55), 10, new Set([fired[0].key]))).toHaveLength(0)
+  })
+  it('stops after the item is well past', () => {
+    expect(dueAlarms(d, at(14, 30), 10, new Set())).toHaveLength(0)
+  })
+})
+
+describe('share target', () => {
+  it('joins title, text and url without repeating', () => {
+    expect(sharedText('?title=Article&url=https%3A%2F%2Fx.io')).toBe('Article — https://x.io')
+    expect(sharedText('text=Read%20https%3A%2F%2Fx.io&url=https%3A%2F%2Fx.io')).toBe('Read https://x.io')
+    expect(sharedText('?foo=1')).toBeNull()
+  })
+})
+
+describe('table rows', () => {
+  it('merges actions and delegated items, empties sort last', () => {
+    const d = emptyData()
+    d.people = [{ id: 'p', name: 'Sam', agenda: [], specialDates: [], createdAt: '' }]
+    d.actions = [{ id: 'a', title: 'Mine', dateKind: 'asap', personIds: [], createdAt: '2026-03-01T10:00:00Z' }]
+    d.waiting = [{ id: 'w', title: 'Theirs', personId: 'p', delegatedAt: '2026-03-02T10:00:00Z', expectedBy: '2026-03-09' }]
+    const rows = tableRows(d, false)
+    expect(rows.find((r) => r.kind === 'waiting')?.who).toBe('Sam')
+    const sorted = sortRows(rows, 'due', -1, (r, k) => (k === 'due' ? r.due ?? '' : ''))
+    expect(sorted.map((r) => r.id)).toEqual(['w', 'a'])
+  })
+})

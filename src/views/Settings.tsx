@@ -1,7 +1,8 @@
-import { useRef, useState } from 'react'
-import { Download, Monitor, Moon, Plus, Repeat, Settings as Cog, Sparkles, Sun, Trash2, Upload } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Bell, Bookmark, Download, Monitor, Share2, Moon, Plus, Repeat, Settings as Cog, Sparkles, Sun, Trash2, Upload } from 'lucide-react'
 import { store, uid, useStore } from '../lib/store'
 import { pickData } from '../lib/store'
+import { chime } from '../lib/useAlarms'
 import type { Data, Rule } from '../lib/types'
 import { Button, Card, Field, IconButton, Input, Kbd, PageHeader, Section, Segmented, Select } from '../components/ui'
 
@@ -57,6 +58,30 @@ export function Settings() {
               {[60, 120, 180, 300].map((n) => <option key={n} value={n}>{n / 60} minute{n === 60 ? '' : 's'}</option>)}
             </Select>
           </Field>
+        </Card>
+      </Section>
+
+      <Section title="Alarms">
+        <Card className="p-4 space-y-3">
+          <div className="flex flex-wrap items-center gap-3">
+            <Segmented value={data.settings.alarms ? 'on' : 'off'} onChange={async (v) => {
+              if (v === 'on' && 'Notification' in window && Notification.permission === 'default') await Notification.requestPermission()
+              s.setSettings({ alarms: v === 'on' })
+              if (v === 'on') chime()
+            }} options={[{ value: 'off', label: 'Off' }, { value: 'on', label: <span className="inline-flex items-center gap-1.5"><Bell size={14} />On</span> }]} />
+            <Select value={data.settings.alarmLeadMin ?? 10} onChange={(e) => s.setSettings({ alarmLeadMin: Number(e.target.value) })} className="w-44 h-9" disabled={!data.settings.alarms}>
+              {[0, 5, 10, 15, 30, 60].map((n) => <option key={n} value={n}>{n ? `${n} min before` : 'At start time'}</option>)}
+            </Select>
+            <span className="text-xs text-muted">Notifications: {'Notification' in window ? Notification.permission : 'not supported here'}</span>
+          </div>
+          <p className="text-[13px] text-muted">Chime + notification for time-specific calendar items and meetings. Clearhead has no server, so alarms only fire while the app is open (a browser tab or the installed app). Phones may pause background tabs.</p>
+        </Card>
+      </Section>
+
+      <Section title="Tag anything → In-basket">
+        <Card className="p-4 space-y-3 text-sm">
+          <p className="flex gap-2"><Share2 size={16} className="mt-0.5 shrink-0 text-ink" /><span><b>On your phone:</b> install Clearhead to your home screen (browser menu → “Add to Home screen” / “Install app”). It then appears in the system <i>Share</i> sheet — share any page, note or photo caption straight into your in-basket. Share-sheet support depends on the browser and platform (Android Chrome supports it; iOS Safari currently may not).</span></p>
+          <p className="flex gap-2"><Bookmark size={16} className="mt-0.5 shrink-0 text-ink" /><span><b>On your computer:</b> drag this button to your bookmarks bar, then click it on any web page to file it in your in-basket: <Bookmarklet /></span></p>
         </Card>
       </Section>
 
@@ -120,4 +145,15 @@ export function Settings() {
       </Section>
     </>
   )
+}
+
+/** React blocks `javascript:` hrefs, so the bookmarklet URL is set directly on the DOM node. */
+function Bookmarklet() {
+  const ref = useRef<HTMLAnchorElement>(null)
+  useEffect(() => {
+    const app = window.location.origin + window.location.pathname
+    const code = `javascript:(()=>{window.open(${JSON.stringify(app)}+'#/capture?title='+encodeURIComponent(document.title)+'&url='+encodeURIComponent(location.href),'_blank')})()`
+    ref.current?.setAttribute('href', code)
+  }, [])
+  return <a ref={ref} onClick={(e) => e.preventDefault()} className="ml-1 inline-flex items-center gap-1 rounded-lg bg-ink px-2.5 py-1 text-[13px] font-medium text-on-ink cursor-grab">+ Clearhead</a>
 }

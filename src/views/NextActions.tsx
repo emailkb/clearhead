@@ -1,11 +1,13 @@
-import { useState } from 'react'
-import { ListChecks, Plus, Printer } from 'lucide-react'
+import { useCallback, useState } from 'react'
+import { LayoutList, ListChecks, Plus, Printer, SlidersHorizontal, Table2 } from 'lucide-react'
 import { store, useStore } from '../lib/store'
 import { isAvailable, sortActions } from '../lib/selectors'
 import type { Action, ID, SortKey } from '../lib/types'
 import { ActionList } from '../components/ActionRow'
 import { ContextPicker } from '../components/ActionForm'
-import { Button, Card, Chip, Empty, Field, IconButton, PageHeader, Section, Select, cx } from '../components/ui'
+import { Button, Card, Chip, Empty, Field, IconButton, PageHeader, Section, Segmented, Select, cx } from '../components/ui'
+import { ActionTable } from '../components/ActionTable'
+import type { TableRow } from '../lib/extras'
 
 const SORTS: { value: SortKey; label: string }[] = [
   { value: 'context', label: 'Context' },
@@ -46,8 +48,11 @@ export function NextActions() {
   const [timeMax, setTimeMax] = useState<number>(0)
   const [energy, setEnergy] = useState<string>('')
   const [showDone, setShowDone] = useState(false)
+  const [filtersOpen, setFiltersOpen] = useState(false)
   const sort = settings.actionSort
   const scope = settings.scopeFilter
+  const view = settings.actionView ?? 'list'
+  const tableFilter = useCallback((r: TableRow) => !areaFilter || r.areaId === areaFilter, [areaFilter])
 
   let list = actions.filter((a) => isAvailable(a))
   if (ctxFilter !== 'all') list = list.filter((a) => (ctxFilter === 'none' ? !a.contextId : a.contextId === ctxFilter))
@@ -73,8 +78,28 @@ export function NextActions() {
         title="Next Actions"
         icon={<ListChecks size={26} />}
         subtitle="Your menu of options. Choose by context, then time available, then energy, then priority."
-        actions={<IconButton label="Print this view" onClick={() => window.print()}><Printer size={18} /></IconButton>}
+        actions={<>
+          <Segmented size="sm" value={view} onChange={(actionView) => store().setSettings({ actionView })} options={[
+            { value: 'list', label: <span className="inline-flex items-center gap-1"><LayoutList size={14} />List</span> },
+            { value: 'table', label: <span className="inline-flex items-center gap-1"><Table2 size={14} />Table</span> },
+          ]} />
+          <IconButton label="Print this view" onClick={() => window.print()}><Printer size={18} /></IconButton>
+        </>}
       />
+
+      {view === 'table' ? (
+        <>
+          <div className="mb-3 flex flex-wrap items-center gap-3 no-print">
+            <Select value={areaFilter} onChange={(e) => setAreaFilter(e.target.value)} className="w-48 h-9">
+              <option value="">All areas</option>
+              {areas.map((a) => <option key={a.id} value={a.id}>{a.title}</option>)}
+            </Select>
+            <label className="flex items-center gap-2 text-sm"><input type="checkbox" checked={showDone} onChange={(e) => setShowDone(e.target.checked)} className="size-4 accent-[var(--ink)]" />Include done / received</label>
+            <span className="text-xs text-muted">Everything you’re doing <i>and</i> everything you’ve delegated.</span>
+          </div>
+          <ActionTable includeDone={showDone} filter={tableFilter} />
+        </>
+      ) : (<>
 
       <div className="mb-4 flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap no-print">
         <Chip active={ctxFilter === 'all'} onClick={() => setCtxFilter('all')}>All · {actions.filter((a) => isAvailable(a)).length}</Chip>
@@ -85,7 +110,10 @@ export function NextActions() {
         ))}
       </div>
 
-      <Card className="mb-4 grid grid-cols-2 gap-3 p-3 sm:grid-cols-5 no-print">
+      <button onClick={() => setFiltersOpen((o) => !o)} className="mb-3 inline-flex items-center gap-1.5 rounded-xl border border-line bg-surface px-3 h-9 text-[13px] font-medium text-muted sm:hidden no-print">
+        <SlidersHorizontal size={14} />Sort & filter{(timeMax || energy || areaFilter || scope !== 'all' || sort !== 'context') ? ' · on' : ''}
+      </button>
+      <Card className={cx('mb-4 grid-cols-2 gap-3 p-3 sm:grid sm:grid-cols-5 no-print', filtersOpen ? 'grid' : 'hidden')}>
         <Field label="Sort by">
           <Select value={sort} onChange={(e) => store().setSettings({ actionSort: e.target.value as SortKey })}>
             {SORTS.map((s) => <option key={s.value} value={s.value}>{s.label}</option>)}
@@ -132,6 +160,7 @@ export function NextActions() {
         </button>
         {showDone && <div className="mt-3"><ActionList items={done} /></div>}
       </div>
+      </>)}
     </>
   )
 }

@@ -218,7 +218,15 @@ export interface Settings {
   actionSort: SortKey
   scopeFilter: 'all' | Scope
   onboarded: boolean
+  /** Alarm for time-specific calendar items and meetings (Features sketch: "ALARM"). */
+  alarms?: boolean
+  alarmLeadMin?: number
+  /** Coaching model pinned on screen like a Post-it. */
+  postIt?: CoachModel | null
+  actionView?: 'list' | 'table'
 }
+
+export type CoachModel = 'process' | 'planning' | 'review'
 
 export interface ReviewState {
   startedAt?: string

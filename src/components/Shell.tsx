@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   BookOpen, CalendarDays, Compass, FolderKanban, Hourglass, Inbox, LayoutDashboard, ListChecks, MessageSquare,
-  MoreHorizontal, Plus, RefreshCw, Search, Settings, Sparkles, Users, Waves, Presentation, Workflow,
+  Lightbulb, MoreHorizontal, Plus, ScrollText, RefreshCw, Search, Settings, Sparkles, Users, Waves, Presentation, Workflow,
 } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { useUI, ui } from '../lib/ui'
@@ -35,6 +35,8 @@ export const NAV: { stage: string; items: NavItem[] }[] = [
   { stage: 'Reflect', items: [
     { href: '/review', label: 'Weekly De-brief', icon: RefreshCw, match: 'review' },
     { href: '/areas', label: 'Areas of Focus', icon: Compass, match: 'areas' },
+    { href: '/commitments', label: 'Commitments', icon: ScrollText, match: 'commitments' },
+    { href: '/coaching', label: 'Coaching', icon: Lightbulb, match: 'coaching' },
     { href: '/find', label: 'Find', icon: Search, match: 'find' },
   ] },
 ]
