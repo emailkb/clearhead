@@ -1,0 +1,11 @@
+{
+  "name": "Clearhead",
+  "short_name": "Clearhead",
+  "description": "Capture, clarify, organize, reflect, engage.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f7f6f1",
+  "theme_color": "#1d3fb8",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }]
+}

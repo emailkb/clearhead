@@ -1,0 +1,121 @@
+@import "tailwindcss";
+@import "@fontsource-variable/inter";
+@import "@fontsource/caveat/500.css";
+@import "@fontsource/caveat/700.css";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+  Visual language: the 1994 sketches were drawn in blue, red and green marker on
+  "All-purpose Grid" paper. We keep that DNA — ink colours, faint grid, handwritten
+  margin labels — inside a modern, quiet, card-based UI.
+*/
+:root {
+  --bg: #f7f6f1;
+  --surface: #ffffff;
+  --surface-2: #f1f0ea;
+  --line: #e4e2d9;
+  --grid: rgba(47, 91, 234, 0.07);
+  --text: #16181d;
+  --muted: #6b6f7a;
+  --ink: #2f5bea;      /* blue marker */
+  --ink-soft: #e8eeff;
+  --red: #e0475b;      /* red marker */
+  --red-soft: #fdecee;
+  --green: #14a37f;    /* green marker */
+  --green-soft: #e4f6f0;
+  --amber: #d98a1c;
+  --amber-soft: #fcf1e1;
+  --on-ink: #ffffff;
+  --shadow: 0 1px 2px rgba(20, 22, 30, .04), 0 6px 24px -8px rgba(20, 22, 30, .10);
+}
+.dark {
+  --bg: #0f1115;
+  --surface: #171a21;
+  --surface-2: #1e222b;
+  --line: #2a2f3a;
+  --grid: rgba(120, 150, 255, 0.05);
+  --text: #eceef3;
+  --muted: #9097a6;
+  --ink: #7f9cff;
+  --ink-soft: #1e2a4d;
+  --red: #ff7085;
+  --red-soft: #3a1d24;
+  --green: #45d1a8;
+  --green-soft: #133a30;
+  --amber: #f0ad4e;
+  --amber-soft: #3a2c15;
+  --on-ink: #0f1115;
+  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 30px -10px rgba(0, 0, 0, .6);
+}
+
+@theme inline {
+  --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-hand: "Caveat", ui-serif, cursive;
+  --color-bg: var(--bg);
+  --color-surface: var(--surface);
+  --color-surface-2: var(--surface-2);
+  --color-line: var(--line);
+  --color-fg: var(--text);
+  --color-muted: var(--muted);
+  --color-ink: var(--ink);
+  --color-ink-soft: var(--ink-soft);
+  --color-red: var(--red);
+  --color-red-soft: var(--red-soft);
+  --color-green: var(--green);
+  --color-green-soft: var(--green-soft);
+  --color-amber: var(--amber);
+  --color-amber-soft: var(--amber-soft);
+  --color-on-ink: var(--on-ink);
+  --shadow-card: var(--shadow);
+}
+
+html, body, #root { min-height: 100%; }
+body {
+  background-color: var(--bg);
+  background-image:
+    linear-gradient(var(--grid) 1px, transparent 1px),
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+  background-size: 24px 24px;
+  color: var(--text);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+  font-feature-settings: "cv11", "ss01";
+}
+
+::selection { background: var(--ink-soft); }
+
+.pb-safe { padding-bottom: env(safe-area-inset-bottom); }
+.pt-safe { padding-top: env(safe-area-inset-top); }
+
+/* Marker underline used on section labels (echoes the hand-drawn headings). */
+.marker {
+  background-image: linear-gradient(transparent 62%, color-mix(in oklab, var(--ink) 22%, transparent) 62%);
+  padding: 0 .15em;
+}
+
+.scroll-thin { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+.no-scrollbar { scrollbar-width: none; }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+
+@keyframes rise { from { opacity: 0; transform: translateY(8px) } to { opacity: 1; transform: none } }
+@keyframes sheet { from { transform: translateY(100%) } to { transform: none } }
+@keyframes fade { from { opacity: 0 } to { opacity: 1 } }
+@keyframes pop { 0% { transform: scale(.6) } 60% { transform: scale(1.15) } 100% { transform: scale(1) } }
+.anim-rise { animation: rise .28s cubic-bezier(.2,.8,.2,1) both; }
+.anim-sheet { animation: sheet .3s cubic-bezier(.2,.8,.2,1) both; }
+.anim-fade { animation: fade .2s ease both; }
+.anim-pop { animation: pop .3s ease both; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 1ms !important; transition-duration: 1ms !important; }
+}
+
+/* Print any view: drop chrome, keep content on white. */
+@media print {
+  body { background: #fff !important; color: #000; }
+  .no-print { display: none !important; }
+  .print-full { margin: 0 !important; padding: 0 !important; max-width: none !important; }
+  .card { box-shadow: none !important; border-color: #ccc !important; break-inside: avoid; }
+}
