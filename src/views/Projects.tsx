@@ -2,17 +2,17 @@ import { useState } from 'react'
 import { AlertTriangle, ArrowLeft, Check, CheckCircle2, FolderKanban, Hourglass, Lightbulb, ListChecks, Plus, Printer, Trash2, Users, X } from 'lucide-react'
 import { store, uid, useStore } from '../lib/store'
 import { go, useRoute } from '../lib/router'
-import { projectHasNext } from '../lib/selectors'
+import { projectHasNext, projectsDueReview } from '../lib/selectors'
 import { fmtDate, relDate, today } from '../lib/dates'
 import type { Project, ProjectStatus } from '../lib/types'
 import { ActionList } from '../components/ActionRow'
 import { AreaSelect, PeoplePicker } from '../components/ActionForm'
-import { Button, Card, CheckCircle, Chip, Empty, Field, Hand, IconButton, InlineEdit, Input, PageHeader, Section, Segmented, Sheet, Textarea, cx } from '../components/ui'
+import { Button, Card, CheckCircle, Chip, Empty, Field, Hand, IconButton, InlineEdit, Input, PageHeader, Section, Segmented, Select, Sheet, Textarea, cx } from '../components/ui'
 import { QuickAdd } from './NextActions'
 
 export function Projects() {
   const [, id] = useRoute()
-  return id && id !== 'stalled' ? <ProjectDetail id={id} /> : <ProjectList initial={id === 'stalled' ? 'stalled' : 'active'} />
+  return id && id !== 'stalled' && id !== 'review' ? <ProjectDetail id={id} /> : <ProjectList initial={id === 'stalled' || id === 'review' ? id : 'active'} />
 }
 
 function NewProjectSheet({ open, onClose }: { open: boolean; onClose: () => void }) {
@@ -78,12 +78,13 @@ function ProjectCard({ p }: { p: Project }) {
   )
 }
 
-function ProjectList({ initial }: { initial: 'active' | 'stalled' }) {
+function ProjectList({ initial }: { initial: 'active' | 'stalled' | 'review' }) {
   const data = useStore()
-  const [tab, setTab] = useState<'active' | 'stalled' | 'someday' | 'done'>(initial)
+  const [tab, setTab] = useState<'active' | 'stalled' | 'review' | 'someday' | 'done'>(initial)
   const [open, setOpen] = useState(false)
+  const dueReview = projectsDueReview(data)
   let list = data.projects.filter((p) =>
-    tab === 'stalled' ? p.status === 'active' && !projectHasNext(data, p.id) : tab === 'done' ? p.status === 'done' || p.status === 'dropped' : p.status === tab,
+    tab === 'review' ? dueReview.some((x) => x.id === p.id) : tab === 'stalled' ? p.status === 'active' && !projectHasNext(data, p.id) : tab === 'done' ? p.status === 'done' || p.status === 'dropped' : p.status === tab,
   )
   // Sketch: "LIST (DUE-DATED FIRST)"
   list = [...list].sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999') || a.title.localeCompare(b.title))
@@ -100,9 +101,13 @@ function ProjectList({ initial }: { initial: 'active' | 'stalled' }) {
       <Segmented className="mb-5" value={tab} onChange={setTab} options={[
         { value: 'active', label: `Active · ${data.projects.filter((p) => p.status === 'active').length}` },
         { value: 'stalled', label: <span className={stalledN ? 'text-red' : ''}>No next action · {stalledN}</span> },
+        { value: 'review', label: <span className={dueReview.length ? 'text-amber' : ''}>Review · {dueReview.length}</span> },
         { value: 'someday', label: 'Someday' },
         { value: 'done', label: 'Completed' },
       ]} />
+      {tab === 'review' && dueReview.length > 0 && (
+        <p className="mb-4 -mt-2 px-1 text-[13px] text-muted">These projects haven’t been looked at within their review interval. Open each one: is the outcome still right, is there a next action, anything to drop? Then mark it reviewed.</p>
+      )}
       {list.length === 0 ? (
         <Empty note={tab === 'stalled' ? 'all moving' : 'no projects'} title={tab === 'stalled' ? 'Every active project has a next action.' : 'Nothing here yet.'}>
           {tab === 'active' && <Button variant="primary" onClick={() => setOpen(true)}><Plus size={16} />New project</Button>}
@@ -151,6 +156,15 @@ function ProjectDetail({ id }: { id: string }) {
           <Segmented size="sm" value={p.status} onChange={(status: ProjectStatus) => set({ status, completedAt: status === 'done' ? new Date().toISOString() : undefined })} options={[{ value: 'active', label: 'Active' }, { value: 'someday', label: 'Someday' }, { value: 'done', label: 'Done' }, { value: 'dropped', label: 'Dropped' }]} />
           <div className="w-44"><AreaSelect value={p.areaId} onChange={(areaId) => set({ areaId })} /></div>
           <Input type="date" value={p.dueDate ?? ''} onChange={(e) => set({ dueDate: e.target.value || undefined })} className="w-40" aria-label="Due date" />
+          <Segmented size="sm" value={p.sequential ? 'seq' : 'par'} onChange={(v) => set({ sequential: v === 'seq' })} options={[{ value: 'par', label: 'Parallel' }, { value: 'seq', label: 'Sequential' }]} />
+          <Select value={p.reviewEveryDays ?? 7} onChange={(e) => set({ reviewEveryDays: Number(e.target.value) })} className="w-40 h-8 text-xs" aria-label="Review every">
+            {[1, 7, 14, 30, 90].map((n) => <option key={n} value={n}>Review every {n === 1 ? 'day' : n === 7 ? 'week' : `${n} days`}</option>)}
+          </Select>
+          <Select value={p.goalId ?? ''} onChange={(e) => set({ goalId: e.target.value || undefined })} className="w-48 h-8 text-xs" aria-label="Serves goal">
+            <option value="">No goal (Horizon 3)</option>
+            {data.goals.filter((g) => !g.doneAt).map((g) => <option key={g.id} value={g.id}>Goal: {g.title}</option>)}
+          </Select>
+          <Button size="sm" variant="soft" onClick={() => { set({ lastReviewedAt: new Date().toISOString() }); s.toast('Marked reviewed') }}><Check size={14} />Mark reviewed</Button>
           <IconButton label="Print" onClick={() => window.print()}><Printer size={17} /></IconButton>
           <IconButton label="Delete project" onClick={() => { s.remove('projects', p.id, p.title); go('/projects') }}><Trash2 size={17} /></IconButton>
         </div>
@@ -231,7 +245,8 @@ function ProjectDetail({ id }: { id: string }) {
             <div id="pl-next" />
             {!next.length && p.status === 'active' && <div className="mb-2 flex items-center gap-2 rounded-xl bg-red-soft px-3 py-2 text-[13px] text-red"><AlertTriangle size={14} />This project has no next action. What’s the very next step?</div>}
             <QuickAdd defaults={{ projectId: p.id, areaId: p.areaId }} placeholder="Add next action for this project…" />
-            <ActionList items={next} showProject={false} />
+            {p.sequential && next.length > 1 && <p className="mb-2 px-1 text-[12px] text-muted">Sequential: only the first action (oldest) shows on Next Actions. The rest wait their turn.</p>}
+            <ActionList items={p.sequential ? [...next].sort((a, b) => a.createdAt.localeCompare(b.createdAt)) : next} showProject={false} />
           </Section>
           <Section title="Current waiting for’s" count={waiting.filter((w) => !w.receivedAt).length} className="mb-0" right={<Button size="sm" variant="ghost" onClick={() => store().newWaiting({ title: 'New item', projectId: p.id }) && go('/waiting')}><Plus size={14} />Add</Button>}>
             {waiting.length ? (

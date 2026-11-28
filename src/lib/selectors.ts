@@ -33,8 +33,33 @@ export function daysSinceReview(d: Pick<Data, 'settings'>): number | null {
 export function isAvailable(a: Action, ref: DateStr = today()): boolean {
   if (!isOpen(a)) return false
   if (a.dateKind === 'on') return false // lives on the calendar
+  if (a.deferUntil && a.deferUntil > ref) return false // deferred ("show from")
   if (a.dateKind === 'startBy' && a.date && diffDays(a.date, ref) > 3) return true // still visible, shows start date
   return true
+}
+
+/**
+ * Actions you can act on now: open, not calendar-bound, not deferred, and — for sequential
+ * projects — only the first open action in the project (by creation order).
+ */
+export function available(d: Pick<Data, 'actions' | 'projects'>, ref: DateStr = today()): Action[] {
+  const blocked = new Set<ID>()
+  for (const p of d.projects) {
+    if (!p.sequential) continue
+    const open = d.actions.filter((a) => a.projectId === p.id && isOpen(a) && a.dateKind !== 'on').sort((a, b) => a.createdAt.localeCompare(b.createdAt))
+    open.slice(1).forEach((a) => blocked.add(a.id))
+  }
+  return d.actions.filter((a) => isAvailable(a, ref) && !blocked.has(a.id))
+}
+
+/** Active projects whose review interval has elapsed (OmniFocus-style project review). */
+export function projectsDueReview(d: Pick<Data, 'projects'>, now: Date = new Date()): Data['projects'] {
+  return d.projects.filter((p) => {
+    if (p.status !== 'active') return false
+    const every = p.reviewEveryDays ?? 7
+    const last = new Date(p.lastReviewedAt ?? p.createdAt).getTime()
+    return now.getTime() - last >= every * 86_400_000
+  })
 }
 
 /** The day view from the "Initial / Current View" sketch. */

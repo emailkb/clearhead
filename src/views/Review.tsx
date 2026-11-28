@@ -2,7 +2,7 @@ import { useState, type ReactNode } from 'react'
 import { AlertTriangle, ArrowRight, Check, ChevronDown, PartyPopper, RefreshCw, Workflow } from 'lucide-react'
 import { store, useStore } from '../lib/store'
 import { addDays, dayNum, dow, fmtDate, relDate, today, toDateStr } from '../lib/dates'
-import { daysSinceReview, isAvailable, projectHasNext, upcomingRange, dayView } from '../lib/selectors'
+import { daysSinceReview, available, projectHasNext, upcomingRange, dayView } from '../lib/selectors'
 import { ActionList } from '../components/ActionRow'
 import { SomedayRow } from './Someday'
 import { Button, Card, CheckCircle, Chip, Hand, Input, PageHeader, Textarea, cx } from '../components/ui'
@@ -19,7 +19,7 @@ function Step({ k, n, title, prompts, children }: { k: string; n: number; title:
           <span className="text-xs font-semibold tabular-nums text-muted">{String(n).padStart(2, '0')}</span>
           <span className="min-w-0 flex-1">
             <span className={cx('block font-semibold', done && 'line-through')}>{title}</span>
-            {prompts && <span className="block truncate font-hand text-[16px] text-ink">{prompts.join(' · ')}</span>}
+            {prompts && <span className="block truncate font-display text-[12.5px] font-semibold uppercase tracking-[.06em] text-ink">{prompts.join(' · ')}</span>}
           </span>
           <ChevronDown size={18} className={cx('text-muted transition', open && 'rotate-180')} />
         </button>
@@ -41,9 +41,9 @@ export function Review() {
   const pastDays = Array.from({ length: Math.min(14, Math.max(1, Math.abs(Math.round((Date.parse(t) - Date.parse(lastDate)) / 86400000)))) }, (_, i) => addDays(t, -(i + 1)))
   const active = data.projects.filter((p) => p.status === 'active')
   const openWaiting = data.waiting.filter((w) => !w.receivedAt)
-  const actions = data.actions.filter((a) => isAvailable(a))
+  const actions = available(data)
 
-  const STEPS = ['dump', 'inbox', 'past', 'today', 'projects', 'waiting', 'routines', 'upcoming', 'next', 'someday', 'areas']
+  const STEPS = ['dump', 'inbox', 'past', 'today', 'projects', 'waiting', 'routines', 'upcoming', 'next', 'someday', 'areas', 'horizons']
   const doneCount = STEPS.filter((k) => data.review.done[k]).length
 
   if (finished) {
@@ -69,7 +69,12 @@ export function Review() {
         <div className="flex items-center gap-3">
           <div className="h-2 flex-1 overflow-hidden rounded-full bg-surface-2"><div className="h-full rounded-full bg-green transition-all duration-500" style={{ width: `${(doneCount / STEPS.length) * 100}%` }} /></div>
           <span className="text-[13px] font-medium tabular-nums">{doneCount}/{STEPS.length}</span>
-          <Button size="sm" variant={doneCount === STEPS.length ? 'green' : 'secondary'} onClick={() => { s.finishReview(); setFinished(true) }}><Check size={14} />Finish</Button>
+          <Button size="sm" variant={doneCount === STEPS.length ? 'green' : 'secondary'} onClick={() => {
+            // A weekly review covers every project on a weekly (or shorter) cadence.
+            const stamp = new Date().toISOString()
+            data.projects.filter((p) => p.status === 'active' && (p.reviewEveryDays ?? 7) <= 7).forEach((p) => s.patch('projects', p.id, { lastReviewedAt: stamp }))
+            s.finishReview(); setFinished(true)
+          }}><Check size={14} />Finish</Button>
         </div>
       </div>
 
@@ -191,6 +196,10 @@ export function Review() {
               )
             })}
           </div>
+        </Step>
+        <Step k="horizons" n={12} title="Higher horizons (as needed)" prompts={['goals still right?', 'vision still pulling?', 'purpose clear?']}>
+          <p className="text-sm text-muted">Not every week, but when your goals, vision or purpose feel stale, check them. {data.goals.filter((g) => !g.doneAt).length} open goal{data.goals.filter((g) => !g.doneAt).length === 1 ? '' : 's'}. {data.horizons.reviewedAt ? `Last looked at ${relDate(data.horizons.reviewedAt.slice(0, 10))}.` : 'Never reviewed.'}</p>
+          <a href="#/horizons" className="mt-2 inline-block text-sm font-medium text-ink">Open Horizons of Focus →</a>
         </Step>
       </div>
     </>

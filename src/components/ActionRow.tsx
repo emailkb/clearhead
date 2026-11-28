@@ -1,5 +1,5 @@
 import { useRef, useState } from 'react'
-import { Check, Clock, FolderKanban, Repeat, User, Users, Zap } from 'lucide-react'
+import { Check, Clock, EyeOff, FolderKanban, Repeat, User, Users, Zap } from 'lucide-react'
 import type { Action } from '../lib/types'
 import { store, useStore } from '../lib/store'
 import { ui } from '../lib/ui'
@@ -93,6 +93,8 @@ export function ActionRow({ a, showContext = true, showProject = true, compact }
           {a.energy === 'low' && <Chip tone="green">Low energy</Chip>}
           {a.priority && <Chip tone={a.priority === 1 ? 'red' : 'muted'}>P{a.priority}</Chip>}
           {a.ruleId && <Chip tone="green"><Repeat size={11} />rule</Chip>}
+          {a.repeat && <Chip tone="green"><Repeat size={11} />every {a.repeat.n > 1 ? `${a.repeat.n} ${a.repeat.unit}s` : a.repeat.unit}</Chip>}
+          {a.deferUntil && a.deferUntil > today() && <Chip><EyeOff size={11} />hidden until {relDate(a.deferUntil)}</Chip>}
         </div>
       </div>
       {area && <span className="mt-1.5 size-2 rounded-full shrink-0" style={{ background: area.color }} title={area.title} />}

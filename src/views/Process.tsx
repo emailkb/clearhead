@@ -5,6 +5,7 @@ import { go } from '../lib/router'
 import type { CommMethod, ID, InItem, SomedayReview } from '../lib/types'
 import { ActionForm, AreaSelect, blankDraft, VerbChips, withVerb, type ActionDraft } from '../components/ActionForm'
 import { openComm } from '../components/GlobalSheets'
+import { ProcessMap, type MapNode } from '../components/Diagrams'
 import { buzz, chime } from '../lib/useAlarms'
 import { Button, Card, Empty, Field, Hand, Input, PageHeader, Segmented, Select, Textarea, cx } from '../components/ui'
 
@@ -21,6 +22,12 @@ const FLOW: { key: Step | 'item'; label: string; branch?: 'no' | 'yes' }[] = [
   { key: 'doit', label: 'Do it', branch: 'yes' },
   { key: 'who', label: 'Delegate or defer?', branch: 'yes' },
 ]
+
+/** Where each wizard step sits on the processing map. */
+const STEP_NODE: Record<Step, MapNode> = {
+  actionable: 'actionable', not: 'no', someday: 'incubate', reference: 'reference', multi: 'yes', project: 'projects',
+  next: 'next', twomin: 'doit', doit: 'doit', who: 'delegate', delegate: 'delegate', defer: 'defer',
+}
 
 const stepToFlow = (s: Step): string => (s === 'someday' || s === 'reference' ? 'not' : s === 'delegate' || s === 'defer' ? 'who' : s)
 
@@ -217,8 +224,13 @@ export function Process() {
         subtitle="One item at a time, top item first. Never put anything back into In."
         actions={<span className="rounded-full bg-surface border border-line px-3 py-1 text-[13px] font-medium tabular-nums">{inbox.length} left{processed ? ` · ${processed} done` : ''}</span>}
       />
-      <div className="grid gap-6 lg:grid-cols-[240px_1fr]">
-        <aside className="hidden lg:block"><Card className="p-4 sticky top-6"><FlowRail trail={trail} current={step} /></Card></aside>
+      <div className="grid gap-6 lg:grid-cols-[minmax(300px,360px)_1fr]">
+        <aside className="hidden lg:block">
+          <Card className="sticky top-6 p-4">
+            <ProcessMap active={STEP_NODE[step]} visited={trail.map((t) => STEP_NODE[t as Step]).filter(Boolean)} />
+            <details className="mt-3 text-[12px] text-muted"><summary className="cursor-pointer font-display font-semibold uppercase tracking-[.08em]">Step list</summary><div className="mt-2"><FlowRail trail={trail} current={step} /></div></details>
+          </Card>
+        </aside>
 
         <div className="min-w-0">
           {/* The item — "What is it?" */}

@@ -98,7 +98,7 @@ export function CaptureSheet() {
       />
       <div className="mt-3 flex flex-wrap gap-1.5">
         {QUICK_TRIGGERS.map((t) => (
-          <span key={t.label} title={t.hint} className="rounded-full border border-dashed border-line px-2.5 py-0.5 font-hand text-[17px] text-green">{t.label}</span>
+          <span key={t.label} title={t.hint} className="rounded-full border border-dashed border-line px-2.5 py-0.5 font-display text-[13px] font-semibold uppercase tracking-[.06em] text-green">{t.label}</span>
         ))}
       </div>
     </Sheet>

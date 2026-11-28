@@ -1,12 +1,13 @@
 import { useCallback, useState } from 'react'
 import { LayoutList, ListChecks, Plus, Printer, SlidersHorizontal, Table2 } from 'lucide-react'
 import { store, useStore } from '../lib/store'
-import { isAvailable, sortActions } from '../lib/selectors'
+import { available, sortActions } from '../lib/selectors'
 import type { Action, ID, SortKey } from '../lib/types'
 import { ActionList } from '../components/ActionRow'
-import { ContextPicker } from '../components/ActionForm'
 import { Button, Card, Chip, Empty, Field, IconButton, PageHeader, Section, Segmented, Select, cx } from '../components/ui'
 import { ActionTable } from '../components/ActionTable'
+import { parseQuickAdd } from '../lib/nlp'
+import { today } from '../lib/dates'
 import type { TableRow } from '../lib/extras'
 
 const SORTS: { value: SortKey; label: string }[] = [
@@ -19,23 +20,39 @@ const SORTS: { value: SortKey; label: string }[] = [
   { value: 'energy', label: 'Energy' },
 ]
 
+/** Quick add with natural-language parsing (see src/lib/nlp.ts for the syntax). */
 export function QuickAdd({ defaults, placeholder = 'Add a next action…' }: { defaults?: Partial<Action>; placeholder?: string }) {
   const [t, setT] = useState('')
-  const [ctx, setCtx] = useState<ID | undefined>(defaults?.contextId)
-  const [showCtx, setShowCtx] = useState(false)
+  const [focused, setFocused] = useState(false)
+  const contexts = useStore((s) => s.contexts)
+  const projects = useStore((s) => s.projects)
+  const parsed = t.trim() ? parseQuickAdd(t, { contexts, projects, ref: today() }) : null
   const add = () => {
-    if (!t.trim()) return
-    store().newAction({ ...defaults, title: t.trim(), contextId: ctx ?? defaults?.contextId })
+    if (!parsed || !parsed.title) return
+    const { chips: _chips, ...fields } = parsed
+    void _chips
+    const p = projects.find((x) => x.id === (fields.projectId ?? defaults?.projectId))
+    store().newAction({ ...defaults, ...Object.fromEntries(Object.entries(fields).filter(([, v]) => v !== undefined)), title: fields.title, areaId: defaults?.areaId ?? p?.areaId })
     setT('')
   }
   return (
     <Card className="mb-4 no-print">
       <div className="flex items-center gap-2 px-3">
         <Plus size={18} className="text-ink shrink-0" />
-        <input value={t} onChange={(e) => setT(e.target.value)} onFocus={() => setShowCtx(true)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder={placeholder} className="h-12 flex-1 min-w-0 bg-transparent text-[15px] outline-none placeholder:text-muted/70" />
-        {t && <Button size="sm" variant="primary" onClick={add}>Add</Button>}
+        <input value={t} onChange={(e) => setT(e.target.value)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)} onKeyDown={(e) => e.key === 'Enter' && add()} placeholder={placeholder} aria-label="Quick add a next action" className="h-12 flex-1 min-w-0 bg-transparent text-[15px] outline-none placeholder:text-muted/70" />
+        {t && <Button size="sm" variant="primary" onClick={add} disabled={!parsed?.title}>Add</Button>}
       </div>
-      {showCtx && t && <div className="border-t border-line px-3 py-2"><ContextPicker value={ctx} onChange={setCtx} /></div>}
+      {parsed && parsed.chips.length > 0 && (
+        <div className="flex flex-wrap items-center gap-1.5 border-t border-line px-3 py-2">
+          <span className="text-[11px] text-muted">Understood:</span>
+          {parsed.chips.map((c, i) => <Chip key={i} tone={c.kind === 'date' ? 'amber' : c.kind === 'project' ? 'ink' : c.kind === 'repeat' ? 'green' : 'muted'}>{c.label}</Chip>)}
+        </div>
+      )}
+      {focused && !t && (
+        <div className="border-t border-line px-3 py-2 text-[12px] text-muted">
+          Try <code className="rounded bg-surface-2 px-1">Call Sam tomorrow 3pm @calls #offsite p1 15m</code> · <code className="rounded bg-surface-2 px-1">due fri</code> · <code className="rounded bg-surface-2 px-1">start mon</code> · <code className="rounded bg-surface-2 px-1">every week</code>
+        </div>
+      )}
     </Card>
   )
 }
@@ -54,7 +71,7 @@ export function NextActions() {
   const view = settings.actionView ?? 'list'
   const tableFilter = useCallback((r: TableRow) => !areaFilter || r.areaId === areaFilter, [areaFilter])
 
-  let list = actions.filter((a) => isAvailable(a))
+  let list = available(data)
   if (ctxFilter !== 'all') list = list.filter((a) => (ctxFilter === 'none' ? !a.contextId : a.contextId === ctxFilter))
   if (areaFilter) list = list.filter((a) => a.areaId === areaFilter)
   // Untagged actions show under both personal and professional.
@@ -65,7 +82,7 @@ export function NextActions() {
   const done = actions.filter((a) => a.doneAt).sort((a, b) => (b.doneAt! < a.doneAt! ? -1 : 1)).slice(0, 30)
 
   const counts = new Map<string, number>()
-  actions.filter((a) => isAvailable(a)).forEach((a) => counts.set(a.contextId ?? 'none', (counts.get(a.contextId ?? 'none') ?? 0) + 1))
+  available(data).forEach((a) => counts.set(a.contextId ?? 'none', (counts.get(a.contextId ?? 'none') ?? 0) + 1))
 
   const groups = sort === 'context'
     ? [...contexts.map((c) => ({ key: c.id, title: `${c.emoji} ${c.name}`, items: sorted.filter((a) => a.contextId === c.id) })), { key: 'none', title: 'No context', items: sorted.filter((a) => !a.contextId || !contexts.some((c) => c.id === a.contextId)) }].filter((g) => g.items.length)
@@ -102,7 +119,7 @@ export function NextActions() {
       ) : (<>
 
       <div className="mb-4 flex gap-1.5 overflow-x-auto no-scrollbar -mx-4 px-4 sm:mx-0 sm:px-0 sm:flex-wrap no-print">
-        <Chip active={ctxFilter === 'all'} onClick={() => setCtxFilter('all')}>All · {actions.filter((a) => isAvailable(a)).length}</Chip>
+        <Chip active={ctxFilter === 'all'} onClick={() => setCtxFilter('all')}>All · {available(data).length}</Chip>
         {contexts.map((c) => (
           <Chip key={c.id} active={ctxFilter === c.id} onClick={() => setCtxFilter(ctxFilter === c.id ? 'all' : c.id)}>
             {c.emoji} {c.name}{counts.get(c.id) ? ` · ${counts.get(c.id)}` : ''}

@@ -1,7 +1,7 @@
 import { useState } from 'react'
-import { ArrowRight, Inbox, Sparkles, Waves } from 'lucide-react'
+import { ArrowRight, Compass, Inbox, Plus, Sparkles, Waves, Workflow } from 'lucide-react'
 import { store, useStore } from '../lib/store'
-import { dayLoad, isAvailable, sortActions } from '../lib/selectors'
+import { available, dayLoad, dayView, projectsDueReview, sortActions } from '../lib/selectors'
 import { dayNum, dow, fmtDate, today, weekDays, addDays } from '../lib/dates'
 import { ui } from '../lib/ui'
 import { DayPanel } from '../components/DayPanel'
@@ -51,6 +51,35 @@ export function WeekStrip({ selected, onSelect }: { selected: string; onSelect: 
   )
 }
 
+/**
+ * The threefold nature of work (David Allen): at any moment you are doing work as it shows up,
+ * doing predefined work, or defining work. Each panel shows where you stand and the one move that helps.
+ */
+function ThreeFold() {
+  const data = useStore()
+  const avail = available(data).length
+  const v = dayView(data, today())
+  const onCal = v.timeSpecific.length + v.daySpecific.length + v.meetings.length
+  const toProcess = data.inbox.length
+  const toReview = projectsDueReview(data).length
+  const Panel = ({ tone, title, body, children }: { tone: 'lime' | 'act' | 'ink'; title: string; body: React.ReactNode; children: React.ReactNode }) => (
+    <div className={cx('flex flex-col rounded-2xl p-3.5 sm:p-4', tone === 'lime' ? 'bg-green-soft' : tone === 'act' ? 'bg-act-soft' : 'bg-ink-soft')}>
+      <div className={cx('font-display text-[14px] font-bold uppercase tracking-[.08em]', tone === 'lime' ? 'text-green' : tone === 'act' ? 'text-act' : 'text-ink')}>{title}</div>
+      <div className="mt-1 flex-1 text-[13px] leading-snug text-fg/85">{body}</div>
+      <div className="mt-3">{children}</div>
+    </div>
+  )
+  return (
+    <section className="mb-6" aria-label="Threefold nature of work">
+      <div className="grid gap-2.5 sm:grid-cols-3">
+        {Panel({ tone: 'lime', title: 'Unplanned work', body: <>Something just showed up? Capture it, and do it now only if it really beats everything else on your lists.</>, children: <Button size="sm" variant="lime" onClick={() => ui().set({ captureOpen: true })}><Plus size={14} />Capture it</Button> })}
+        {Panel({ tone: 'act', title: 'Predefined work', body: <><b className="tabular-nums">{avail}</b> next action{avail === 1 ? '' : 's'} ready{onCal ? <> · <b className="tabular-nums">{onCal}</b> on today’s calendar</> : null}. Your lists are complete enough to trust.</>, children: <a href="#/engage"><Button size="sm" variant="primary"><Compass size={14} />What now?</Button></a> })}
+        {Panel({ tone: 'ink', title: 'Defining work', body: <><b className="tabular-nums">{toProcess}</b> in the in-basket · <b className="tabular-nums">{toReview}</b> project{toReview === 1 ? '' : 's'} due for review. Clarifying keeps the rest trustworthy.</>, children: <a href={toProcess ? '#/process' : '#/projects/review'}><Button size="sm" variant="teal"><Workflow size={14} />{toProcess ? 'Process' : 'Review projects'}</Button></a> })}
+      </div>
+    </section>
+  )
+}
+
 function Welcome() {
   return (
     <Card className="relative overflow-hidden p-6 sm:p-8 mb-6 anim-rise">
@@ -77,7 +106,7 @@ export function Today() {
   const onboarded = useStore((s) => s.settings.onboarded)
   const isSample = useStore((s) => !!s.settings.sample)
   const data = useStore()
-  const menu = sortActions(data.actions.filter((a) => isAvailable(a) && a.dateKind !== 'startBy'), 'priority', data).slice(0, 6)
+  const menu = sortActions(available(data).filter((a) => a.dateKind !== 'startBy'), 'priority', data).slice(0, 6)
   const t = today()
   return (
     <>
@@ -94,6 +123,7 @@ export function Today() {
         <MissedCalendarCoach />
         <Flags />
       </div>
+      <ThreeFold />
       <Section title={selected === t ? 'Only on today' : `Only on ${fmtDate(selected, { weekday: true })}`} right={selected !== t ? <Button size="sm" variant="ghost" onClick={() => setSelected(t)}>Back to today</Button> : <a href="#/calendar" className="text-[13px] font-medium text-ink">Calendar</a>}>
         <div className="mb-3"><WeekStrip selected={selected} onSelect={setSelected} /></div>
         <DayPanel date={selected} />

@@ -1,20 +1,24 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   BookOpen, CalendarDays, Compass, FolderKanban, Hourglass, Inbox, LayoutDashboard, ListChecks, MessageSquare,
-  Lightbulb, MoreHorizontal, Plus, ScrollText, RefreshCw, Search, Settings, Sparkles, Users, Waves, Presentation, Workflow,
+  Lightbulb, MoreHorizontal, Mountain, Target, Plus, ScrollText, RefreshCw, Search, Settings, Sparkles, Users, Waves, Presentation, Workflow,
 } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { useUI, ui } from '../lib/ui'
 import { go, useRoute } from '../lib/router'
-import { isAvailable, overdueWaiting, projectsWithoutNext } from '../lib/selectors'
+import { available, overdueWaiting, projectsWithoutNext } from '../lib/selectors'
 import { Hand, Kbd, Sheet, cx } from './ui'
 
 export interface NavItem { href: string; label: string; icon: typeof Inbox; match: string; count?: (s: ReturnType<typeof useStore.getState>) => number; tone?: 'ink' | 'red' }
 
+/** Stage colours follow the poster: lime = inputs, teal = defining work, orange = predefined work. */
+export const STAGE_TONE: Record<string, string> = { Engage: 'bg-act', 'Capture & clarify': 'bg-lime', Organize: 'bg-act', Connect: 'bg-ink', Reflect: 'bg-ink' }
+
 export const NAV: { stage: string; items: NavItem[] }[] = [
   { stage: 'Engage', items: [
     { href: '/', label: 'Today', icon: LayoutDashboard, match: '' },
-    { href: '/next', label: 'Next Actions', icon: ListChecks, match: 'next', count: (s) => s.actions.filter((a) => isAvailable(a)).length },
+    { href: '/engage', label: 'What now?', icon: Compass, match: 'engage' },
+    { href: '/next', label: 'Next Actions', icon: ListChecks, match: 'next', count: (s) => available(s).length },
     { href: '/calendar', label: 'Calendar', icon: CalendarDays, match: 'calendar' },
   ] },
   { stage: 'Capture & clarify', items: [
@@ -34,7 +38,8 @@ export const NAV: { stage: string; items: NavItem[] }[] = [
   ] },
   { stage: 'Reflect', items: [
     { href: '/review', label: 'Weekly De-brief', icon: RefreshCw, match: 'review' },
-    { href: '/areas', label: 'Areas of Focus', icon: Compass, match: 'areas' },
+    { href: '/horizons', label: 'Horizons of Focus', icon: Mountain, match: 'horizons' },
+    { href: '/areas', label: 'Areas of Focus', icon: Target, match: 'areas' },
     { href: '/commitments', label: 'Commitments', icon: ScrollText, match: 'commitments' },
     { href: '/coaching', label: 'Coaching', icon: Lightbulb, match: 'coaching' },
     { href: '/find', label: 'Find', icon: Search, match: 'find' },
@@ -52,7 +57,7 @@ function NavLink({ item, active, onClick }: { item: NavItem; active: boolean; on
       href={`#${item.href}`}
       onClick={onClick}
       className={cx(
-        'group flex items-center gap-3 rounded-xl px-3 h-9 text-[13.5px] font-medium transition',
+        'group flex items-center gap-3 rounded-xl px-3 h-8 text-[13.5px] font-medium transition',
         active ? 'bg-surface text-fg shadow-card border border-line' : 'text-muted hover:text-fg hover:bg-surface/60 border border-transparent',
       )}
     >
@@ -68,10 +73,10 @@ function NavLink({ item, active, onClick }: { item: NavItem; active: boolean; on
 function Brand() {
   return (
     <a href="#/" className="flex items-center gap-2.5 px-2">
-      <span className="grid place-items-center size-8 rounded-xl bg-ink text-on-ink shadow-sm shadow-ink/30"><Waves size={18} /></span>
+      <span className="grid place-items-center size-8 rounded-full bg-act text-on-act shadow-sm shadow-act/30"><Waves size={18} /></span>
       <span className="leading-none">
-        <span className="block text-[15px] font-semibold tracking-tight">Clearhead</span>
-        <Hand className="text-[15px]">mind like water</Hand>
+        <span className="block font-display text-[19px] font-bold uppercase tracking-[.04em] leading-none">Clearhead</span>
+        <Hand className="text-[11px]">mind like water</Hand>
       </span>
     </a>
   )
@@ -79,19 +84,19 @@ function Brand() {
 
 function Sidebar({ section }: { section: string }) {
   return (
-    <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 flex-col gap-4 border-r border-line bg-bg/80 backdrop-blur-xl px-3 py-5 no-print">
+    <aside className="hidden lg:flex fixed inset-y-0 left-0 w-64 flex-col gap-3 border-r border-line bg-bg/80 backdrop-blur-xl px-3 py-5 no-print">
       <Brand />
-      <button onClick={() => ui().set({ captureOpen: true })} className="mx-1 flex items-center gap-2 rounded-xl bg-ink px-3 h-10 text-sm font-medium text-on-ink shadow-md shadow-ink/25 transition hover:brightness-110 active:scale-[.98]">
+      <button onClick={() => ui().set({ captureOpen: true })} className="mx-1 flex items-center gap-2 rounded-xl bg-lime px-3 h-10 text-sm font-medium text-on-lime shadow-md shadow-lime/40 transition hover:brightness-110 active:scale-[.98]">
         <Plus size={18} />Capture
         <span className="ml-auto text-[11px] opacity-70">C</span>
       </button>
       <button onClick={() => ui().set({ paletteOpen: true })} className="mx-1 flex items-center gap-2 rounded-xl border border-line bg-surface px-3 h-9 text-[13px] text-muted transition hover:text-fg">
         <Search size={15} />Find anything…<span className="ml-auto"><Kbd>⌘K</Kbd></span>
       </button>
-      <nav className="flex-1 overflow-y-auto scroll-thin -mx-1 px-1 space-y-4">
+      <nav className="flex-1 overflow-y-auto scroll-thin -mx-1 px-1 space-y-3">
         {NAV.map((g) => (
           <div key={g.stage}>
-            <div className="px-3 pb-1 text-[10.5px] font-semibold uppercase tracking-[.12em] text-muted/80">{g.stage}</div>
+            <div className="flex items-center gap-2 px-3 pb-1 font-display text-[12px] font-semibold uppercase tracking-[.12em] text-muted"><span className={cx('size-2 rounded-full', STAGE_TONE[g.stage])} />{g.stage}</div>
             <div className="space-y-0.5">{g.items.map((it) => <NavLink key={it.href} item={it} active={section === it.match} />)}</div>
           </div>
         ))}
@@ -118,7 +123,7 @@ function TabBar({ section, onMore }: { section: string; onMore: () => void }) {
         {tab('/', '', LayoutDashboard, 'Today')}
         {tab('/in', 'in', Inbox, 'In', inCount)}
         <div className="flex flex-1 items-center justify-center">
-          <button aria-label="Capture" onClick={() => ui().set({ captureOpen: true })} className="grid place-items-center size-13 -mt-6 rounded-2xl bg-ink text-on-ink shadow-lg shadow-ink/30 active:scale-95 transition">
+          <button aria-label="Capture" onClick={() => ui().set({ captureOpen: true })} className="grid place-items-center size-13 -mt-6 rounded-full bg-lime text-on-lime shadow-lg shadow-lime/50 ring-4 ring-bg active:scale-95 transition">
             <Plus size={26} />
           </button>
         </div>

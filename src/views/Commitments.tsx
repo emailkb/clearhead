@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Printer, ScrollText } from 'lucide-react'
 import { useStore } from '../lib/store'
-import { isAvailable, upcomingRange, dayView, sortActions } from '../lib/selectors'
+import { available, upcomingRange, dayView, sortActions } from '../lib/selectors'
 import { fmtDate, fmtTime, relDate, today } from '../lib/dates'
 import type { Action, ID } from '../lib/types'
 import { Button, Card, Field, Hand, Input, PageHeader, Select, cx } from '../components/ui'
@@ -32,7 +32,7 @@ export function Commitments() {
     (!projectId || x.projectId === projectId) && (!areaId || x.areaId === areaId) &&
     (!personId || x.personIds?.includes(personId) || x.personId === personId)
 
-  const actions = sortActions(data.actions.filter((a) => isAvailable(a) && match(a)), 'context', data)
+  const actions = sortActions(available(data).filter((a) => match(a)), 'context', data)
   const byCtx = [...data.contexts, { id: '', name: 'No context', emoji: '·' }].map((c) => ({ c, items: actions.filter((a) => (a.contextId ?? '') === c.id || (!c.id && a.contextId && !data.contexts.some((x) => x.id === a.contextId))) })).filter((g) => g.items.length)
   const projects = data.projects.filter((p) => p.status === 'active' && (!projectId || p.id === projectId) && (!areaId || p.areaId === areaId) && (!personId || p.resourcePersonIds.includes(personId)))
   const waiting = data.waiting.filter((w) => !w.receivedAt && match(w))

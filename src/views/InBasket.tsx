@@ -1,5 +1,7 @@
 import { useRef, useState } from 'react'
-import { ArrowRight, ChevronDown, Inbox, Trash2, Workflow } from 'lucide-react'
+import { ArrowRight, ChevronDown, Inbox, Trash2, Wind, Workflow } from 'lucide-react'
+import { MindSweep } from '../components/MindSweep'
+import { InputsSkyline } from '../components/Diagrams'
 import { store, useStore } from '../lib/store'
 import { go } from '../lib/router'
 import { ageLabel } from '../lib/dates'
@@ -11,6 +13,7 @@ export function InBasket() {
   const [text, setText] = useState('')
   const [prompt, setPrompt] = useState<string | null>(null)
   const [full, setFull] = useState(false)
+  const [sweep, setSweep] = useState(false)
   const ta = useRef<HTMLTextAreaElement>(null)
   const lines = text.split('\n').filter((l) => l.trim()).length
 
@@ -27,7 +30,10 @@ export function InBasket() {
 
   return (
     <>
-      <PageHeader kicker="collect" title="What’s on your mind…?" icon={<Inbox size={26} />} subtitle="Get it all out of your head. Don’t decide anything yet — just capture, one thought per line." />
+      <PageHeader kicker="collect" title="What’s on your mind…?" icon={<Inbox size={26} />} subtitle="Get it all out of your head. Don’t decide anything yet — just capture, one thought per line."
+        actions={<Button variant="soft" onClick={() => setSweep(true)}><Wind size={16} />Guided mind sweep</Button>} />
+      <MindSweep open={sweep} onClose={() => setSweep(false)} />
+      <InputsSkyline />
       <div className="grid gap-5 lg:grid-cols-[1fr_280px]">
         <div>
           <Card className="overflow-hidden">

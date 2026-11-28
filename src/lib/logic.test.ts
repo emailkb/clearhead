@@ -160,3 +160,72 @@ describe('router', () => {
     expect(parseHash('#today')).toEqual([])
   })
 })
+
+import { parseQuickAdd } from './nlp'
+import { nextRepeat, DEFAULT_CONTEXTS } from './store'
+import { available, projectsDueReview } from './selectors'
+
+describe('quick add parser', () => {
+  const projects = [{ id: 'p1', title: 'Team offsite planned', status: 'active' as const }]
+  const parse = (s: string) => parseQuickAdd(s, { contexts: DEFAULT_CONTEXTS, projects, ref: REF })
+  it('reads context, project, priority, minutes, date and time', () => {
+    const r = parse('Call Sam re budget tomorrow 3pm @calls #offsite p1 15m')
+    expect(r.title).toBe('Call Sam re budget')
+    expect(r.contextId).toBe('ctx-calls')
+    expect(r.projectId).toBe('p1')
+    expect(r.priority).toBe(1)
+    expect(r.minutes).toBe(15)
+    expect(r).toMatchObject({ dateKind: 'on', date: addDays(REF, 1), time: '15:00' })
+  })
+  it('uses due / start keywords and treats a bare date as "start by"', () => {
+    expect(parse('File taxes due fri')).toMatchObject({ title: 'File taxes', dateKind: 'by', date: '2026-03-20' })
+    expect(parse('Draft deck start mon')).toMatchObject({ dateKind: 'startBy', date: '2026-03-16' })
+    expect(parse('Water plants in 3 days')).toMatchObject({ title: 'Water plants', dateKind: 'startBy', date: '2026-03-18' })
+  })
+  it('reads repeats', () => {
+    expect(parse('Weekly report every week').repeat).toEqual({ n: 1, unit: 'week', from: 'completion' })
+    expect(parse('Pay rent every 1 months').repeat).toEqual({ n: 1, unit: 'month', from: 'completion' })
+    expect(parse('Team sync every tuesday')).toMatchObject({ repeat: { n: 1, unit: 'week', from: 'schedule' }, date: '2026-03-17' })
+  })
+  it('leaves unknown tags and plain words alone', () => {
+    const r = parse('Email @nobody about #nothing on the 3 options')
+    expect(r.title).toBe('Email @nobody about #nothing on the 3 options')
+    expect(r.dateKind).toBe('asap')
+  })
+})
+
+describe('repeating actions', () => {
+  const base = { id: 'a', title: 'Run', personIds: [], createdAt: '' }
+  it('counts from completion by default', () => {
+    const n = nextRepeat({ ...base, dateKind: 'on', date: '2026-03-01', repeat: { n: 1, unit: 'week', from: 'completion' } }, REF)
+    expect(n?.date).toBe('2026-03-22')
+    expect(n?.id).not.toBe('a')
+  })
+  it('schedule-based repeats skip past cycles', () => {
+    const n = nextRepeat({ ...base, dateKind: 'on', date: '2026-03-01', repeat: { n: 1, unit: 'week', from: 'schedule' } }, REF)
+    expect(n?.date).toBe('2026-03-22') // 03-08, 03-15 are not after REF; 03-22 is
+  })
+  it('undated repeats get a defer date', () => {
+    const n = nextRepeat({ ...base, dateKind: 'asap', repeat: { n: 3, unit: 'day', from: 'completion' } }, REF)
+    expect(n).toMatchObject({ deferUntil: '2026-03-18', dateKind: 'asap' })
+  })
+})
+
+describe('availability', () => {
+  it('hides deferred actions and all but the first in sequential projects', () => {
+    const d = emptyData()
+    d.projects = [{ id: 'p', title: 'P', status: 'active', createdAt: '2026-01-01T00:00:00Z', components: [], resourcePersonIds: [], sequential: true }]
+    const mk = (id: string, createdAt: string, extra = {}) => ({ id, title: id, dateKind: 'asap' as const, personIds: [], createdAt, ...extra })
+    d.actions = [mk('second', '2026-01-02'), mk('first', '2026-01-01', { projectId: 'p' }), mk('later', '2026-01-03', { projectId: 'p' }), mk('deferred', '2026-01-01', { deferUntil: addDays(REF, 2) })]
+    d.actions[0].projectId = 'p'
+    expect(available(d, REF).map((a) => a.id)).toEqual(['first'])
+  })
+  it('flags projects due for review', () => {
+    const d = emptyData()
+    d.projects = [
+      { id: 'old', title: 'Old', status: 'active', createdAt: '2026-01-01T00:00:00Z', components: [], resourcePersonIds: [] },
+      { id: 'fresh', title: 'Fresh', status: 'active', createdAt: '2026-01-01T00:00:00Z', components: [], resourcePersonIds: [], lastReviewedAt: '2026-03-14T00:00:00Z' },
+    ]
+    expect(projectsDueReview(d, new Date('2026-03-15T12:00:00Z')).map((p) => p.id)).toEqual(['old'])
+  })
+})

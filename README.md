@@ -1,67 +1,90 @@
+<div align="center">
+
 # Clearhead
 
-A calm, modern, **local-first** trusted system for capturing, clarifying, organizing, reflecting and engaging, built from a set of 1994 hand-drawn software design sketches for the Getting Things Done® workflow.
+**A calm, local-first trusted system for capture, clarify, organize, reflect and engage.**
+Built from David Allen's 1994 hand-drawn GTD software sketches. Its visual language takes after the GTD workflow poster.
 
-The app works on **desktop and mobile** (it's an installable PWA). On desktop you get a sidebar grouped by workflow stage; on phones you get a bottom tab bar with a big capture button, bottom sheets and a "More" launcher.
+Works on desktop and phone · installable PWA · no account, no server · your data stays in your browser
 
-> Not affiliated with or endorsed by the David Allen Company. "Getting Things Done" and "GTD" are trademarks of their respective owner.
+[User guide](docs/USER_GUIDE.md) · [Methodology & research](docs/METHODOLOGY.md) · [Design](docs/DESIGN.md) · [Architecture](docs/ARCHITECTURE.md) · [Deploy](docs/DEPLOYMENT.md) · [Roadmap](docs/ROADMAP.md) · [Changelog](CHANGELOG.md)
 
-## Design language
+<img src="docs/images/today.jpg" alt="Clearhead Today screen: flags, the three kinds of work, and the day page" width="860">
 
-The original sketches were drawn in **blue, red and green marker on "All-purpose Grid" paper**. Clearhead keeps that DNA inside a contemporary UI:
+</div>
 
-- faint grid-paper background; ink-blue / marker-red / marker-green as the accent palette
-- handwritten margin labels (Caveat) over a clean Inter UI
-- decision diamonds and a flow rail in the processing screen, echoing the workflow-diagram posters
-- cards, bottom sheets, command palette (⌘K), toasts with undo, dark mode, reduced-motion support, and print styles for every view
+> Not affiliated with or endorsed by the David Allen Company. "Getting Things Done" and "GTD" are trademarks of their owner. The poster that inspired the visual design is their copyrighted work, and none of its artwork is reproduced here; Clearhead's diagrams are original.
 
-## What's in it (sketch → screen)
+---
 
-| Sketch page | Where it lives |
+## What it does
+
+| | |
 |---|---|
-| Initial / Current View: flags, day page (time-specific · day-specific · due by · start by · notes), week strip with day themes | **Today** |
-| IN: "What's on your mind?", quick + full trigger lists, *Process now* / *Add to in-basket* | **In-basket** |
-| IN / Process: actionable? → trash / someday / reference; project? → outcome + next action; < 2 min → do it (timer); delegate → Waiting For; defer → Next Actions / calendar | **Process** (one item at a time, `Y`/`N` keys) |
-| Project (input) + Projects: purpose, successful outcome, brain dump → process notes one at a time, components, maybe's, resource people, next actions, waiting-for's, actions done | **Projects → project page** (with natural-planning checkpoints) |
-| Next Actions: verb starters, contexts, "one only" date (only on / due by / start by / ASAP), focus area defaulting from project, "project complete? or what's the next action?" | **Next Actions** + action sheet |
-| Persons: discussion agendas (drop to notes), waiting-for's → me / → them, resource for projects, interest points, special dates, notes → in-basket | **People → person page** |
-| Meetings: upcoming/occurred, type, agenda (give / get / explore / decide), participants, topics → decisions → next actions → *Send to in-basket*, print | **Meetings** (pulls items from participants' running agendas) |
-| Communication: to, email / phone / note / agenda, project tie, waiting for?, complete? → or "Finish email to…" | **Communicate** + compose sheet |
-| Someday / Maybe: focus area, ideal vision, review via weekly list / future date / every N | **Someday / Maybe** |
-| Tickler: activity, date → calendar, recur every, notify ahead, persons | **Calendar → Tickler** (drops into In on the notify date) |
-| Areas of Focus: goals, active projects, next actions, someday, routines, reference | **Areas of Focus** |
-| Reference lists | **Reference & Checklists** (checklists are resettable) |
-| Weekly De-briefing | **Weekly De-brief** (11 guided steps with inline tools) |
-| Coaching messages: "calendar is for items that expire" → move / cancel / reschedule | Coaching cards on **Today** |
-| Grid sheet: entry date · outcome/activity · project · focus area · expected by (whom) / delegated · due · must start by · done | **Next Actions → Table** (actions + delegated items, sortable columns) |
-| Features: "Alarm" | **Settings → Alarms**: chime + notification before time-specific items and meetings (while the app is open) |
-| Features: "Tag any file/location/activity → in-basket" | Install as an app → it appears in the phone's **Share** sheet (Web Share Target, where supported); desktop **bookmarklet** in Settings |
-| Coaching models: "like a Post-it on screen" | **Coaching** page; pin a model and it floats over every screen |
-| Features: "Generates complete hard-copy systems" + Views (sets): current commitments | **Commitments**: printable pack, sliced by person / project / area / dates |
-| Features: list sorting (due, priority, project, age, size, personal vs professional), global search, rules-based customization, print any view, retrospective archive/log | Next Actions sort/filters · **Find** + ⌘K · Settings → Rules · print buttons · Calendar → Log |
+| **Capture** | A quick-capture sheet anywhere (`C`, or the lime ＋ on phones), a lined "What's on your mind?" page, quick and full trigger lists, a **guided mind sweep**, a phone share-sheet target and a desktop bookmarklet. |
+| **Clarify** | **Process** walks one item at a time through the decision map: actionable? → trash / incubate / reference, or project → next action → do it (2-minute timer) / delegate / defer. Press `Y`/`N` to answer. |
+| **Organize** | Next Actions by context (list or spreadsheet-style **table**), Projects (parallel or **sequential**, review cadence, natural-planning checkpoints, brain dump → process notes), Waiting For, Calendar + tickler + log, Someday/Maybe, Reference & checklists, People, Meetings, Communicate. |
+| **Reflect** | An 11-step **Weekly De-brief** (get clear · get current · get creative), **Horizons of Focus** (purpose → vision → goals → areas → projects → ground), project review queue, printable **Current Commitments**, coaching models you can pin as a Post-it. |
+| **Engage** | **What now?** applies David Allen's four criteria (context → time → energy → then priority) and suggests one thing, with a focus timer. Today shows the three kinds of work: unplanned, predefined and defining. |
+| **Speed** | Natural-language quick add: `Call Sam tomorrow 3pm @calls #offsite p1 15m every week`. ⌘K command palette and global search. Repeating actions, "hide until" dates, rules ("every *flight* → request upgrade 3 days before"), alarms, swipe gestures. |
 
-## Run it
+<table>
+<tr>
+<td><img src="docs/images/process.jpg" alt="Processing map" width="420"></td>
+<td><img src="docs/images/what-now.jpg" alt="What now? with the limiting-criteria funnel" width="420"></td>
+</tr>
+<tr>
+<td><img src="docs/images/horizons.jpg" alt="Horizons of Focus fan" width="420"></td>
+<td><img src="docs/images/today-dark.jpg" alt="Today in dark mode" width="420"></td>
+</tr>
+</table>
+
+<p align="center">
+<img src="docs/images/mobile-today.jpg" alt="Phone: Today" width="200">
+<img src="docs/images/mobile-next.jpg" alt="Phone: Next actions" width="200">
+<img src="docs/images/mobile-process.jpg" alt="Phone: Process" width="200">
+<img src="docs/images/mobile-more.jpg" alt="Phone: More launcher" width="200">
+</p>
+
+## Quick start
 
 ```bash
+git clone https://github.com/emailkb/clearhead-.git
+cd clearhead-
 npm install
-npm run dev        # http://localhost:5173
-npm test           # unit tests (vitest)
-npm run build      # typecheck + production build to dist/
-npm run preview    # serve the production build
+npm run dev          # http://localhost:5173
 ```
 
-Data is stored in the browser's `localStorage` (key `clearhead:v1`). Use **Settings → Export JSON** to back up or move between devices. **Load sample data** gives you a realistic week to explore.
+Click **Explore with sample data** for a realistic week, or **Start with a mind sweep** to begin with your own.
+
+| Command | What it does |
+|---|---|
+| `npm run dev` | Dev server with hot reload |
+| `npm test` | Unit tests (Vitest): dates, tickler, rules, alarms, parser, repeats, availability, router |
+| `npm run typecheck` | `tsc --noEmit` |
+| `npm run build` | Typecheck + production build to `dist/` |
+| `npm run preview` | Serve the production build |
+| `VITE_DEMO=1 npx vite build --outDir dist-demo` | Demo build that opens on the sample week |
+
+Requires Node 20+ (CI uses Node 22).
+
+## Your data
+
+Everything lives in your browser's `localStorage` under `clearhead:v1`. Nothing is sent anywhere. Use **Settings → Your data → Export JSON** to back up or move to another device. Clearing site data deletes it, so export regularly.
 
 ## Deploy
 
-`.github/workflows/deploy.yml` builds, tests and publishes `dist/` to GitHub Pages on every push to `main`. Enable it once under **Settings → Pages → Source: GitHub Actions**. The build uses relative paths and hash routing, so any static host works.
+Pushing to `main` runs `.github/workflows/deploy.yml`, which installs, runs the tests, builds and publishes to GitHub Pages. Turn it on once under **Settings → Pages → Source: GitHub Actions**. The site will then be at `https://emailkb.github.io/clearhead-/`. Any static host works too; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Stack
 
-Vite 8 · React 19 · TypeScript 5.9 · Tailwind CSS 4 · Zustand 5 (persisted) · lucide-react icons · self-hosted Inter + Caveat fonts · Vitest.
+Vite 8 · React 19 · TypeScript 5.9 · Tailwind CSS 4 · Zustand 5 (persisted) · lucide-react · self-hosted Inter, Barlow Condensed and Caveat · Vitest · Playwright for smoke tests. About 7,000 lines, no backend.
 
 ## Keyboard
 
-`C` capture · `⌘K` / `/` find · `G` then `T/I/N/P/W/C/R/S/M/F` to jump · `Y`/`N` while processing.
+`C` capture · `⌘K` or `/` find · `G` then `T` today, `I` in, `N` next, `P` projects, `W` waiting, `C` calendar, `R` review, `S` someday, `M` meetings, `F` find · `Y`/`N` while processing · `Esc` closes sheets.
+On phones: swipe an action **right** to complete, **left** to delegate.
 
-On phones: swipe an action **right** to complete it, **left** to delegate it.
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md). Bug reports and feature ideas are welcome as GitHub issues.

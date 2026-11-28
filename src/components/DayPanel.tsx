@@ -12,7 +12,7 @@ function Block({ title, tone = 'ink', children, count }: { title: string; tone?:
   return (
     <div>
       <div className="flex items-center gap-2 px-3.5 pt-3 pb-1">
-        <span className={cx('font-hand text-[19px] leading-none', color)}>{title}</span>
+        <span className={cx('font-display text-[13px] font-semibold uppercase tracking-[.1em] leading-none', color)}>{title}</span>
         {count !== undefined && count > 0 && <span className="text-[11px] text-muted">{count}</span>}
       </div>
       {children}

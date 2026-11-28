@@ -1,7 +1,7 @@
 import { create } from 'zustand'
 import { persist } from 'zustand/middleware'
 import type {
-  Action, Area, Communication, Context, Data, DateStr, ID, InItem, Meeting, Person, Project,
+  Action, Area, Communication, Context, Data, DateStr, Goal, Horizons, ID, InItem, Meeting, Person, Project,
   RefList, Rule, Settings, SomedayItem, Tickler, WaitingFor,
 } from './types'
 import { addDays, addUnit, today, toDateStr } from './dates'
@@ -24,7 +24,7 @@ export const DEFAULT_CONTEXTS: Context[] = [
   { id: 'ctx-anywhere', name: 'Anywhere', emoji: '🌍' },
 ]
 
-export const AREA_COLORS = ['#2f5bea', '#e0475b', '#14a37f', '#d98a1c', '#8b5cf6', '#0ea5b7', '#64748b']
+export const AREA_COLORS = ['#1b7285', '#e45f19', '#7ea311', '#c58a12', '#8e4a7a', '#4f8fb0', '#64707a']
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
@@ -39,12 +39,12 @@ export function emptyData(): Data {
   return {
     inbox: [], actions: [], waiting: [], projects: [], someday: [], people: [], meetings: [],
     comms: [], ticklers: [], areas: [], contexts: DEFAULT_CONTEXTS.map((c) => ({ ...c })),
-    lists: [], rules: [], dayNotes: {}, dayThemes: {}, settings: { ...DEFAULT_SETTINGS }, review: { done: {} },
+    lists: [], rules: [], goals: [], horizons: {}, dayNotes: {}, dayThemes: {}, settings: { ...DEFAULT_SETTINGS }, review: { done: {} },
   }
 }
 
 type Coll = 'inbox' | 'actions' | 'waiting' | 'projects' | 'someday' | 'people' | 'meetings' |
-  'comms' | 'ticklers' | 'areas' | 'contexts' | 'lists' | 'rules'
+  'comms' | 'ticklers' | 'areas' | 'contexts' | 'lists' | 'rules' | 'goals'
 type ItemOf<K extends Coll> = Data[K][number]
 
 export interface Toast {
@@ -64,6 +64,8 @@ interface Store extends Data {
   newAction: (a: Partial<Action> & { title: string }) => Action
   toggleAction: (id: ID) => void
   newProject: (p: Partial<Project> & { title: string }) => Project
+  newGoal: (title: string, p?: Partial<Goal>) => Goal
+  setHorizons: (p: Partial<Horizons>) => void
   newWaiting: (w: Partial<WaitingFor> & { title: string }) => WaitingFor
   newSomeday: (s: Partial<SomedayItem> & { title: string }) => SomedayItem
   newPerson: (name: string) => Person
@@ -93,7 +95,7 @@ interface Store extends Data {
 
 const DATA_KEYS: (keyof Data)[] = [
   'inbox', 'actions', 'waiting', 'projects', 'someday', 'people', 'meetings', 'comms', 'ticklers',
-  'areas', 'contexts', 'lists', 'rules', 'dayNotes', 'dayThemes', 'settings', 'review',
+  'areas', 'contexts', 'lists', 'rules', 'goals', 'horizons', 'dayNotes', 'dayThemes', 'settings', 'review',
 ]
 
 export function pickData(s: Data): Data {
@@ -120,6 +122,20 @@ export function rulesFor(a: Action, rules: Rule[]): Action[] {
       createdAt: now(),
       ruleId: r.id,
     }))
+}
+
+/** The next instance of a repeating action, or null. Dated actions move their date; undated ones get a defer date. */
+export function nextRepeat(a: Action, ref: DateStr): Action | null {
+  if (!a.repeat || a.repeat.n <= 0) return null
+  const base = a.repeat.from === 'schedule' && a.date ? a.date : ref
+  let next = addUnit(base, a.repeat)
+  // Schedule-based repeats skip cycles that are already past, so missed ones don't pile up.
+  let guard = 0
+  while (a.repeat.from === 'schedule' && next <= ref && guard++ < 1000) next = addUnit(next, a.repeat)
+  const copy: Action = { ...a, id: uid(), createdAt: now(), doneAt: undefined, spawnedId: undefined }
+  if (a.dateKind !== 'asap' && a.date) copy.date = next
+  else copy.deferUntil = next
+  return copy
 }
 
 /** Advance tickler occurrences and decide which drop into the in-basket today. */
@@ -170,10 +186,25 @@ export const useStore = create<Store>()(
         },
         toggleAction: (id) => {
           snap()
+          const a = get().actions.find((x) => x.id === id)
+          if (!a) return
+          if (a.doneAt) {
+            // Un-complete: drop the repeat copy it spawned, if that copy is still untouched.
+            set((s) => ({ actions: s.actions.filter((x) => !(x.id === a.spawnedId && !x.doneAt)).map((x) => (x.id === id ? { ...x, doneAt: undefined, spawnedId: undefined } : x)) }))
+            return
+          }
+          const next = nextRepeat(a, today())
           set((s) => ({
-            actions: s.actions.map((a) => (a.id === id ? { ...a, doneAt: a.doneAt ? undefined : now() } : a)),
+            actions: [...s.actions.map((x) => (x.id === id ? { ...x, doneAt: now(), spawnedId: next?.id } : x)), ...(next ? [next] : [])],
           }))
+          if (next) get().toast(`Repeats — next one ${next.date ? `on ${next.date}` : `shows from ${next.deferUntil}`}`)
         },
+        newGoal: (title, p = {}) => {
+          const g: Goal = { id: uid(), title, createdAt: now(), ...p }
+          set((s) => ({ goals: [...s.goals, g] }))
+          return g
+        },
+        setHorizons: (p) => set((s) => ({ horizons: { ...s.horizons, ...p } })),
         newProject: (p) => {
           const project: Project = {
             id: uid(), status: 'active', createdAt: now(), components: [], resourcePersonIds: [], ...p,
@@ -328,19 +359,39 @@ export function sampleData(): Data {
   const kitchen: Project = { id: uid(), title: 'Kitchen shelves installed', outcome: 'Two oak shelves up, level, holding the cookbooks.', areaId: home.id, status: 'active', createdAt: ago(8), components: [], resourcePersonIds: [] }
   const race: Project = { id: uid(), title: 'Half marathon registered & training plan set', areaId: health.id, dueDate: addDays(t, 9), status: 'active', createdAt: ago(5), components: [], resourcePersonIds: [] }
   const offsite: Project = { id: uid(), title: 'Team offsite planned', outcome: 'Venue booked, agenda shared.', areaId: work.id, status: 'active', createdAt: ago(3), components: [], resourcePersonIds: [sam.id] }
+  kitchen.sequential = true
+  launch.reviewEveryDays = 7
+  race.lastReviewedAt = ago(2)
+  offsite.reviewEveryDays = 14
+  d.goals = [
+    { id: uid(), title: 'Ship a calmer v2 of the product', areaId: work.id, targetDate: addDays(t, 120), createdAt: ago(40) },
+    { id: uid(), title: 'Run a half marathon', areaId: health.id, targetDate: addDays(t, 90), createdAt: ago(40) },
+    { id: uid(), title: 'Make the flat feel finished', areaId: home.id, createdAt: ago(30) },
+  ]
+  launch.goalId = d.goals[0].id
+  race.goalId = d.goals[1].id
+  kitchen.goalId = d.goals[2].id
+  d.horizons = {
+    purpose: 'Build things that make people’s days calmer, and be fully present for the people I love.',
+    principles: 'Tell the truth kindly. Finish what I start or renegotiate it. Leave room to think.',
+    vision: 'In three years: a small, healthy product team; work that ships steadily without heroics; mornings for running and writing; a home that feels settled.',
+  }
   d.projects = [launch, kitchen, race, offsite]
 
   const A = (p: Partial<Action> & { title: string }): Action => ({ id: uid(), dateKind: 'asap', personIds: [], createdAt: ago(2), ...p })
   d.actions = [
     A({ title: 'Call Sam re: offsite budget range', contextId: 'ctx-calls', projectId: offsite.id, areaId: work.id, personIds: [sam.id], minutes: 10, energy: 'low' }),
     A({ title: 'Draft beta announcement email', contextId: 'ctx-computer', projectId: launch.id, areaId: work.id, minutes: 30, energy: 'med', priority: 1, dateKind: 'by', date: addDays(t, 2) }),
-    A({ title: 'Buy wall anchors + spirit level', contextId: 'ctx-errands', projectId: kitchen.id, areaId: home.id, minutes: 20, scope: 'personal' }),
+    A({ title: 'Buy wall anchors + spirit level', contextId: 'ctx-errands', projectId: kitchen.id, areaId: home.id, minutes: 20, scope: 'personal', createdAt: ago(3) }),
+    A({ title: 'Mark stud positions and drill pilot holes', contextId: 'ctx-home', projectId: kitchen.id, areaId: home.id, minutes: 30, scope: 'personal', energy: 'high' }),
+    A({ title: 'Water the plants', contextId: 'ctx-home', areaId: home.id, scope: 'personal', minutes: 5, energy: 'low', repeat: { n: 3, unit: 'day', from: 'completion' } }),
+    A({ title: 'Ask Maya about the conference budget', contextId: 'ctx-agendas', areaId: work.id, personIds: [maya.id], deferUntil: addDays(t, 3), minutes: 5 }),
     A({ title: 'Review prototype recording from Lee', contextId: 'ctx-read', projectId: launch.id, areaId: work.id, minutes: 15 }),
     A({ title: 'Book dentist check-up', contextId: 'ctx-calls', areaId: health.id, scope: 'personal', minutes: 5, energy: 'low' }),
     A({ title: 'Design review with Maya', contextId: 'ctx-office', dateKind: 'on', date: t, time: '14:00', minutes: 45, projectId: launch.id, areaId: work.id, personIds: [maya.id] }),
     A({ title: 'Submit expense report', contextId: 'ctx-computer', dateKind: 'on', date: addDays(t, -1), areaId: work.id }),
     A({ title: 'Renew passport application', contextId: 'ctx-computer', dateKind: 'startBy', date: t, scope: 'personal', areaId: home.id, minutes: 40 }),
-    A({ title: 'Long run — 14 km', contextId: 'ctx-anywhere', dateKind: 'on', date: addDays(t, 2), time: '07:00', areaId: health.id, scope: 'personal', energy: 'high' }),
+    A({ title: 'Long run — 14 km', contextId: 'ctx-anywhere', dateKind: 'on', date: addDays(t, 2), time: '07:00', areaId: health.id, scope: 'personal', energy: 'high', projectId: race.id, repeat: { n: 1, unit: 'week', from: 'schedule' } }),
     A({ title: 'Outline quarterly goals doc', contextId: 'ctx-computer', areaId: work.id, minutes: 45, energy: 'high', priority: 2, doneAt: ago(1) }),
   ]
 

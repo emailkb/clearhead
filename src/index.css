@@ -2,60 +2,77 @@
 @import "@fontsource-variable/inter";
 @import "@fontsource/caveat/500.css";
 @import "@fontsource/caveat/700.css";
+@import "@fontsource/barlow-condensed/600.css";
+@import "@fontsource/barlow-condensed/700.css";
 
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
-  Visual language: the 1994 sketches were drawn in blue, red and green marker on
-  "All-purpose Grid" paper. We keep that DNA — ink colours, faint grid, handwritten
-  margin labels — inside a modern, quiet, card-based UI.
+  Visual language — after the GTD workflow poster (our own artwork, not a copy):
+  colour carries meaning, consistently, everywhere.
+    orange (--act)    predefined work: the doing — next actions, projects, do / defer / delegate
+    teal   (--ink)    defining work: clarifying, organizing, reviewing; also links & selection
+    lime   (--lime)   inputs and the not-actionable side: in-basket, incubate, reference
+  Red and amber are reserved for overdue / attention. Headings use a condensed
+  uppercase face like the poster's section titles; the ground is warm paper.
 */
 :root {
-  --bg: #f7f6f1;
+  --bg: #f6f5ee;
   --surface: #ffffff;
-  --surface-2: #f1f0ea;
-  --line: #e4e2d9;
-  --grid: rgba(47, 91, 234, 0.07);
-  --text: #16181d;
-  --muted: #6b6f7a;
-  --ink: #2f5bea;      /* blue marker */
-  --ink-soft: #e8eeff;
-  --red: #e0475b;      /* red marker */
-  --red-soft: #fdecee;
-  --green: #14a37f;    /* green marker */
-  --green-soft: #e4f6f0;
-  --amber: #d98a1c;
-  --amber-soft: #fcf1e1;
+  --surface-2: #efeee5;
+  --line: #e1dfd2;
+  --text: #1a1f24;
+  --muted: #646b72;
+  --ink: #1b7285;        /* teal — defining work */
+  --ink-soft: #e1f0f2;
+  --act: #e45f19;        /* orange — predefined work */
+  --act-soft: #fde8db;
+  --on-act: #ffffff;
+  --lime: #b9d23a;       /* lime — inputs / incubate (fill) */
+  --on-lime: #1d2706;
+  --green: #5e7f0e;      /* lime family, dark enough for text and the done tick */
+  --green-soft: #eef4d4;
+  --on-green: #ffffff;
+  --red: #d2402f;
+  --red-soft: #fbe6e2;
+  --amber: #b97a0e;
+  --amber-soft: #fbf0d9;
   --on-ink: #ffffff;
   --note: #fff4b8;
   --note-line: #f0e08a;
-  --shadow: 0 1px 2px rgba(20, 22, 30, .04), 0 6px 24px -8px rgba(20, 22, 30, .10);
+  --shadow: 0 1px 2px rgba(26, 31, 36, .05), 0 8px 24px -10px rgba(26, 31, 36, .14);
 }
 .dark {
   color-scheme: dark;
-  --bg: #0f1115;
-  --surface: #171a21;
-  --surface-2: #1e222b;
-  --line: #2a2f3a;
-  --grid: rgba(120, 150, 255, 0.05);
-  --text: #eceef3;
-  --muted: #9097a6;
-  --ink: #7f9cff;
-  --ink-soft: #1e2a4d;
-  --red: #ff7085;
-  --red-soft: #3a1d24;
-  --green: #45d1a8;
-  --green-soft: #133a30;
-  --amber: #f0ad4e;
+  --bg: #10151a;
+  --surface: #172027;
+  --surface-2: #1e2830;
+  --line: #2b3640;
+  --text: #e9eef0;
+  --muted: #93a0a8;
+  --ink: #6cc4d6;
+  --ink-soft: #17323a;
+  --act: #ff8b4d;
+  --act-soft: #3b2213;
+  --on-act: #1a0d05;
+  --lime: #c3dc4b;
+  --on-lime: #1d2706;
+  --green: #b4d24c;
+  --green-soft: #26321a;
+  --on-green: #1d2706;
+  --red: #ff7a69;
+  --red-soft: #3c1e1a;
+  --amber: #f0b54e;
   --amber-soft: #3a2c15;
-  --on-ink: #0f1115;
+  --on-ink: #0b1418;
   --note: #3b3520;
   --note-line: #574d27;
-  --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 8px 30px -10px rgba(0, 0, 0, .6);
+  --shadow: 0 1px 2px rgba(0, 0, 0, .35), 0 10px 30px -12px rgba(0, 0, 0, .6);
 }
 
 @theme inline {
   --font-sans: "Inter Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Barlow Condensed", "Arial Narrow", "Roboto Condensed", ui-sans-serif, sans-serif;
   --font-hand: "Caveat", ui-serif, cursive;
   --color-bg: var(--bg);
   --color-surface: var(--surface);
@@ -65,10 +82,16 @@
   --color-muted: var(--muted);
   --color-ink: var(--ink);
   --color-ink-soft: var(--ink-soft);
+  --color-act: var(--act);
+  --color-act-soft: var(--act-soft);
+  --color-on-act: var(--on-act);
+  --color-lime: var(--lime);
+  --color-on-lime: var(--on-lime);
   --color-red: var(--red);
   --color-red-soft: var(--red-soft);
   --color-green: var(--green);
   --color-green-soft: var(--green-soft);
+  --color-on-green: var(--on-green);
   --color-amber: var(--amber);
   --color-amber-soft: var(--amber-soft);
   --color-on-ink: var(--on-ink);
@@ -80,16 +103,13 @@
 html, body, #root { min-height: 100%; }
 body {
   background-color: var(--bg);
-  background-image:
-    linear-gradient(var(--grid) 1px, transparent 1px),
-    linear-gradient(90deg, var(--grid) 1px, transparent 1px);
-  background-size: 24px 24px;
   color: var(--text);
   font-family: var(--font-sans);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
   font-feature-settings: "cv11", "ss01";
 }
+h1, h2, h3 { text-wrap: balance; }
 
 ::selection { background: var(--ink-soft); }
 

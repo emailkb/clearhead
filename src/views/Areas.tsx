@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { ArrowLeft, BookOpen, Compass, FolderKanban, Plus, Trash2, X } from 'lucide-react'
 import { AREA_COLORS, store, uid, useStore } from '../lib/store'
 import { go, useRoute } from '../lib/router'
-import { isAvailable } from '../lib/selectors'
+import { available } from '../lib/selectors'
 import type { Area } from '../lib/types'
 import { ActionList } from '../components/ActionRow'
 import { SomedayRow } from './Someday'
@@ -29,7 +29,7 @@ function AreaList() {
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
           {data.areas.map((a) => {
             const projects = data.projects.filter((p) => p.areaId === a.id && p.status === 'active').length
-            const actions = data.actions.filter((x) => x.areaId === a.id && isAvailable(x)).length
+            const actions = available(data).filter((x) => x.areaId === a.id).length
             const someday = data.someday.filter((x) => x.areaId === a.id).length
             return (
               <a key={a.id} href={`#/areas/${a.id}`} className="card group relative overflow-hidden rounded-2xl border border-line bg-surface p-4 shadow-card transition hover:-translate-y-0.5 hover:shadow-lg">
@@ -58,7 +58,7 @@ function AreaDetail({ id }: { id: string }) {
   const s = store()
   const set = (p: Partial<Area>) => s.patch('areas', a.id, p)
   const projects = data.projects.filter((p) => p.areaId === a.id && p.status === 'active')
-  const actions = data.actions.filter((x) => x.areaId === a.id && isAvailable(x))
+  const actions = available(data).filter((x) => x.areaId === a.id)
   const someday = data.someday.filter((x) => x.areaId === a.id)
   const lists = data.lists.filter((l) => l.areaId === a.id)
   const people = data.people.filter((p) => data.projects.some((pr) => pr.areaId === a.id && pr.resourcePersonIds.includes(p.id)))

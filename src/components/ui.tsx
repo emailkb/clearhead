@@ -3,13 +3,15 @@ import { Check, X } from 'lucide-react'
 
 export const cx = (...c: (string | false | null | undefined)[]) => c.filter(Boolean).join(' ')
 
-type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'green' | 'soft'
+type Variant = 'primary' | 'secondary' | 'ghost' | 'danger' | 'green' | 'soft' | 'lime' | 'teal'
 const variants: Record<Variant, string> = {
-  primary: 'bg-ink text-on-ink hover:brightness-110 shadow-sm shadow-ink/20',
+  primary: 'bg-act text-on-act hover:brightness-110 shadow-sm shadow-act/25',
   secondary: 'bg-surface text-fg border border-line hover:bg-surface-2',
   ghost: 'text-fg hover:bg-surface-2',
   danger: 'bg-red text-on-ink hover:brightness-110',
-  green: 'bg-green text-on-ink hover:brightness-110',
+  green: 'bg-green text-on-green hover:brightness-110',
+  lime: 'bg-lime text-on-lime hover:brightness-105',
+  teal: 'bg-ink text-on-ink hover:brightness-110',
   soft: 'bg-ink-soft text-ink hover:brightness-95 dark:hover:brightness-125',
 }
 
@@ -68,9 +70,17 @@ export function Chip({ tone = 'muted', className, children, onClick, active }: {
   )
 }
 
-export function Hand({ className, children, tone = 'ink' }: { className?: string; children: ReactNode; tone?: 'ink' | 'red' | 'green' }) {
-  const c = tone === 'red' ? 'text-red' : tone === 'green' ? 'text-green' : 'text-ink'
-  return <span className={cx('font-hand text-[1.15em] leading-none', c, className)}>{children}</span>
+/**
+ * Small condensed caps label in a meaning colour (teal = defining, lime-green = inputs, red = attention),
+ * like the section labels on the GTD workflow poster. Size words in className (text-lg / text-xl / text-2xl)
+ * are mapped to the label scale.
+ */
+export function Hand({ className, children, tone = 'ink' }: { className?: string; children: ReactNode; tone?: 'ink' | 'red' | 'green' | 'act' }) {
+  const c = tone === 'red' ? 'text-red' : tone === 'green' ? 'text-green' : tone === 'act' ? 'text-act' : 'text-ink'
+  const sizes: Record<string, string> = { 'text-base': 'text-[11.5px]', 'text-lg': 'text-[12.5px]', 'text-xl': 'text-[13.5px]', 'text-2xl': 'text-[16px]' }
+  const cls = (className ?? '').split(/\s+/).map((k) => sizes[k] ?? k).join(' ')
+  const sized = /text-\[/.test(cls) ? '' : 'text-[12.5px]'
+  return <span className={cx('font-display font-semibold uppercase tracking-[.09em] leading-tight', sized, c, cls)}>{children}</span>
 }
 
 export function PageHeader({ title, kicker, subtitle, actions, icon }: { title: ReactNode; kicker?: string; subtitle?: ReactNode; actions?: ReactNode; icon?: ReactNode }) {
@@ -78,7 +88,7 @@ export function PageHeader({ title, kicker, subtitle, actions, icon }: { title: 
     <header className="mb-5 flex flex-wrap items-end justify-between gap-3 anim-rise">
       <div className="min-w-0">
         {kicker && <Hand className="block text-xl mb-0.5">{kicker}</Hand>}
-        <h1 className="flex items-center gap-2.5 text-[26px] sm:text-[30px] font-semibold tracking-tight leading-tight">
+        <h1 className="flex items-center gap-2.5 font-display text-[32px] sm:text-[40px] font-bold uppercase tracking-[.01em] leading-[1.02]">
           {icon && <span className="text-ink">{icon}</span>}
           {title}
         </h1>
@@ -93,7 +103,7 @@ export function Section({ title, count, right, children, className, tone }: { ti
   return (
     <section className={cx('mb-6', className)}>
       <div className="mb-2 flex items-center justify-between gap-2 px-1">
-        <h2 className="flex items-center gap-2 text-[12px] font-semibold uppercase tracking-[.08em] text-muted">
+        <h2 className="flex items-center gap-2 font-display text-[14px] font-semibold uppercase tracking-[.1em] text-muted">
           {title}
           {count !== undefined && <Chip tone={tone ?? 'muted'}>{count}</Chip>}
         </h2>
@@ -177,7 +187,7 @@ export function CheckCircle({ checked, onChange, label, color }: { checked: bool
       onClick={(e) => { e.stopPropagation(); onChange() }}
       className={cx(
         'grid place-items-center size-[22px] shrink-0 rounded-full border-2 transition active:scale-90',
-        checked ? 'bg-green border-green text-on-ink anim-pop' : 'border-line hover:border-ink',
+        checked ? 'bg-green border-green text-on-green anim-pop' : 'border-line hover:border-ink',
       )}
       style={!checked && color ? { borderColor: color } : undefined}
     >

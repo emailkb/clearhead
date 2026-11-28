@@ -1,7 +1,9 @@
 import { useShallow } from 'zustand/react/shallow'
 import { useState } from 'react'
 import { Plus } from 'lucide-react'
-import type { Action, DateKind, ID } from '../lib/types'
+import type { Action, DateKind, ID, Unit } from '../lib/types'
+
+const REPEATS: [string, string][] = [['1-day', 'Every day'], ['1-week', 'Every week'], ['2-week', 'Every 2 weeks'], ['1-month', 'Every month'], ['3-month', 'Every 3 months'], ['1-year', 'Every year']]
 import { store, useStore } from '../lib/store'
 import { ACTION_VERBS } from '../lib/triggers'
 import { today } from '../lib/dates'
@@ -121,7 +123,7 @@ export function DateKindPicker({ draft, set }: { draft: Pick<ActionDraft, 'dateK
 
 /** The full set of fields for a next action. Used by the editor sheet and the processing wizard. */
 export function ActionForm({ draft, set, autoFocus, hideTitle }: { draft: ActionDraft; set: (p: Partial<ActionDraft>) => void; autoFocus?: boolean; hideTitle?: boolean }) {
-  const [more, setMore] = useState(!!(draft.notes || draft.minutes || draft.energy || draft.priority || draft.scope))
+  const [more, setMore] = useState(!!(draft.notes || draft.minutes || draft.energy || draft.priority || draft.scope || draft.repeat || draft.deferUntil))
   return (
     <div className="space-y-4">
       {!hideTitle && (
@@ -146,7 +148,7 @@ export function ActionForm({ draft, set, autoFocus, hideTitle }: { draft: Action
         <Field label="Focus area" hint={draft.projectId ? 'Defaults from the project' : undefined}><AreaSelect value={draft.areaId} onChange={(areaId) => set({ areaId })} /></Field>
       </div>
       {!more ? (
-        <button type="button" onClick={() => setMore(true)} className="text-[13px] font-medium text-ink">+ People, time, energy, priority, notes</button>
+        <button type="button" onClick={() => setMore(true)} className="text-[13px] font-medium text-ink">+ People, time, energy, priority, repeat, hide until, notes</button>
       ) : (
         <div className="space-y-4">
           <Field label="People involved"><PeoplePicker value={draft.personIds} onChange={(personIds) => set({ personIds })} /></Field>
@@ -166,6 +168,29 @@ export function ActionForm({ draft, set, autoFocus, hideTitle }: { draft: Action
               <Select value={draft.scope ?? ''} onChange={(e) => set({ scope: (e.target.value || undefined) as ActionDraft['scope'] })}>
                 <option value="">—</option><option value="personal">Personal</option><option value="professional">Professional</option>
               </Select>
+            </Field>
+          </div>
+          <div className="grid gap-3 sm:grid-cols-2">
+            <Field label="Hide until" hint="Keeps it off Next Actions until this date.">
+              <Input type="date" value={draft.deferUntil ?? ''} onChange={(e) => set({ deferUntil: e.target.value || undefined })} />
+            </Field>
+            <Field label="Repeat" hint={draft.repeat ? (draft.repeat.from === 'completion' ? 'Next one counts from the day you finish.' : 'Keeps a fixed schedule.') : 'A fresh copy appears when you complete it.'}>
+              <div className="flex gap-1.5">
+                <Select value={draft.repeat ? `${draft.repeat.n}-${draft.repeat.unit}` : ''} onChange={(e) => {
+                  if (!e.target.value) return set({ repeat: undefined })
+                  const [n, unit] = e.target.value.split('-')
+                  set({ repeat: { n: Number(n), unit: unit as Unit['unit'], from: draft.repeat?.from ?? 'completion' } })
+                }}>
+                  <option value="">Doesn’t repeat</option>
+                  {REPEATS.map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+                  {draft.repeat && !REPEATS.some(([v]) => v === `${draft.repeat!.n}-${draft.repeat!.unit}`) && <option value={`${draft.repeat.n}-${draft.repeat.unit}`}>Every {draft.repeat.n} {draft.repeat.unit}s</option>}
+                </Select>
+                {draft.repeat && (
+                  <Select value={draft.repeat.from} onChange={(e) => set({ repeat: { ...draft.repeat!, from: e.target.value as 'completion' | 'schedule' } })} className="w-36">
+                    <option value="completion">after done</option><option value="schedule">on schedule</option>
+                  </Select>
+                )}
+              </div>
             </Field>
           </div>
           <Field label="Notes"><Textarea value={draft.notes ?? ''} onChange={(e) => set({ notes: e.target.value || undefined })} className="min-h-20" /></Field>
