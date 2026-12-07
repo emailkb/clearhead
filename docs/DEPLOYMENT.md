@@ -14,7 +14,7 @@ Clearhead is static files: build once, host anywhere. It uses relative paths (`b
 **One-time setup:** in the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**. Then re-run the workflow (Actions → *Deploy to GitHub Pages* → *Re-run*) or push a commit. The site will be served at:
 
 ```
-https://emailkb.github.io/clearhead-/
+https://emailkb.github.io/clearhead/
 ```
 
 If the publish step fails with a "Pages not enabled" style error, the one-time setup hasn't been done yet.

@@ -49,8 +49,8 @@ Works on desktop and phone · installable PWA · no account, no server · your d
 ## Quick start
 
 ```bash
-git clone https://github.com/emailkb/clearhead-.git
-cd clearhead-
+git clone https://github.com/emailkb/clearhead.git
+cd clearhead
 npm install
 npm run dev          # http://localhost:5173
 ```
@@ -74,7 +74,7 @@ Everything lives in your browser's `localStorage` under `clearhead:v1`. Nothing 
 
 ## Deploy
 
-Pushing to `main` runs `.github/workflows/deploy.yml`, which installs, runs the tests, builds and publishes to GitHub Pages. Turn it on once under **Settings → Pages → Source: GitHub Actions**. The site will then be at `https://emailkb.github.io/clearhead-/`. Any static host works too; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Pushing to `main` runs `.github/workflows/deploy.yml`, which installs, runs the tests, builds and publishes to GitHub Pages. Turn it on once under **Settings → Pages → Source: GitHub Actions**. The site will then be at `https://emailkb.github.io/clearhead/`. Any static host works too; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Stack
 
