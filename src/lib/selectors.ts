@@ -39,12 +39,16 @@ export function isAvailable(a: Action, ref: DateStr = today()): boolean {
 }
 
 /**
- * Actions you can act on now: open, not calendar-bound, not deferred, and — for sequential
- * projects — only the first open action in the project (by creation order).
+ * Actions you can act on now: open, not calendar-bound, not deferred, not in a someday / done /
+ * dropped project, and — for sequential projects — only the first open action (by creation order).
  */
 export function available(d: Pick<Data, 'actions' | 'projects'>, ref: DateStr = today()): Action[] {
   const blocked = new Set<ID>()
   for (const p of d.projects) {
+    if (p.status !== 'active') {
+      d.actions.forEach((a) => a.projectId === p.id && blocked.add(a.id))
+      continue
+    }
     if (!p.sequential) continue
     const open = d.actions.filter((a) => a.projectId === p.id && isOpen(a) && a.dateKind !== 'on').sort((a, b) => a.createdAt.localeCompare(b.createdAt))
     open.slice(1).forEach((a) => blocked.add(a.id))
