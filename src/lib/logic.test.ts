@@ -220,6 +220,14 @@ describe('availability', () => {
     d.actions[0].projectId = 'p'
     expect(available(d, REF).map((a) => a.id)).toEqual(['first'])
   })
+  it('hides actions of someday, done and dropped projects', () => {
+    const d = emptyData()
+    const proj = (id: string, status: 'active' | 'someday' | 'done' | 'dropped') => ({ id, title: id, status, createdAt: '2026-01-01T00:00:00Z', components: [], resourcePersonIds: [] })
+    d.projects = [proj('act', 'active'), proj('some', 'someday'), proj('done', 'done'), proj('drop', 'dropped')]
+    const mk = (id: string, projectId?: string) => ({ id, title: id, dateKind: 'asap' as const, personIds: [], createdAt: '2026-01-01', projectId })
+    d.actions = [mk('a', 'act'), mk('s', 'some'), mk('d', 'done'), mk('x', 'drop'), mk('loose'), mk('orphan', 'deleted-project')]
+    expect(available(d, REF).map((a) => a.id)).toEqual(['a', 'loose', 'orphan'])
+  })
   it('flags projects due for review', () => {
     const d = emptyData()
     d.projects = [
