@@ -74,7 +74,7 @@ Everything lives in your browser's `localStorage` under `clearhead:v1`. Nothing 
 
 ## Deploy
 
-Pushing to `main` runs `.github/workflows/deploy.yml`, which installs, runs the tests, builds and publishes to GitHub Pages. Turn it on once under **Settings → Pages → Source: GitHub Actions**. The site will then be at `https://emailkb.github.io/clearhead/`. Any static host works too; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Pushing to `main` runs `.github/workflows/deploy.yml`, which installs, runs the tests, builds and publishes to GitHub Pages and Cloudflare Pages. Turn GitHub Pages on once under **Settings → Pages → Source: GitHub Actions**. The site will then be at `https://emailkb.github.io/clearhead/`. Cloudflare Pages (`https://clearhead-f52.pages.dev`) needs two repository secrets first; see [Cloudflare Pages setup](docs/DEPLOYMENT.md#cloudflare-pages). Any other static host works too; see [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Stack
 

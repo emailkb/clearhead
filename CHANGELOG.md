@@ -9,6 +9,9 @@ All notable changes. Dates are when the change landed on `main`.
 - Clearhead asks the browser not to clear its storage (`navigator.storage.persist()`).
 - **Undo** for Trash and Eliminate while processing.
 
+### Changed
+- The deploy workflow also publishes to Cloudflare Pages once `CLOUDFLARE_API_TOKEN` and `CLOUDFLARE_ACCOUNT_ID` are set as repository secrets.
+
 ### Fixed
 - Actions of projects set to Someday, Done or Dropped no longer appear on Next Actions, Today, What now?, the weekly review or the counts.
 
