@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Archive, ArrowLeft, Pin, BookOpen, Check, Clock, FolderKanban, Hourglass, ListChecks, Pause, Play, SkipForward, Sparkles, Trash2, Users, Workflow, Zap } from 'lucide-react'
-import { store, uid, useStore } from '../lib/store'
+import { pickData, store, uid, useStore } from '../lib/store'
 import { go } from '../lib/router'
 import type { CommMethod, ID, InItem, SomedayReview } from '../lib/types'
 import { ActionForm, AreaSelect, blankDraft, VerbChips, withVerb, type ActionDraft } from '../components/ActionForm'
@@ -151,12 +151,14 @@ export function Process() {
   const to = (s: Step) => { setHistory((h) => [...h, step]); setTrail((t) => [...t, stepToFlow(step)]); setStep(s) }
   const back = () => { const prev = history[history.length - 1]; if (!prev) return; setHistory((h) => h.slice(0, -1)); setTrail((t) => t.slice(0, -1)); setStep(prev) }
 
-  const finish = (msg: string) => {
+  /** `undoable`: for outcomes that only delete the item (trash / eliminate), offer Undo like every other delete. */
+  const finish = (msg: string, undoable = false) => {
     if (!item) return
+    if (undoable) useStore.setState({ _snapshot: pickData(useStore.getState()) })
     useStore.setState((s) => ({ inbox: s.inbox.filter((i) => i.id !== item.id) }))
     setSkipped((sk) => sk.filter((x) => x !== item.id))
     setProcessed((n) => n + 1)
-    store().toast(msg)
+    store().toast(msg, undoable)
   }
 
   // Keyboard: Y/N on yes/no steps
@@ -260,7 +262,7 @@ export function Process() {
                   <Hand tone="green" className="self-center text-lg mr-1">or simply…</Hand>
                   <Button size="sm" variant="soft" onClick={() => to('multi')}>Activate</Button>
                   <Button size="sm" variant="soft" onClick={() => to('someday')}>Incubate</Button>
-                  <Button size="sm" variant="soft" onClick={() => finish('Eliminated')}>Eliminate</Button>
+                  <Button size="sm" variant="soft" onClick={() => finish('Eliminated', true)}>Eliminate</Button>
                 </div>
               </>
             )}
@@ -269,7 +271,7 @@ export function Process() {
               <>
                 <Question sub="Not actionable now. Where does it belong?">Then what is it?</Question>
                 <div className="grid gap-2">
-                  <Choice icon={Trash2} tone="red" title="Trash" desc="No longer needed" onClick={() => finish('Trashed')} />
+                  <Choice icon={Trash2} tone="red" title="Trash" desc="No longer needed" onClick={() => finish('Trashed', true)} />
                   <Choice icon={Sparkles} tone="amber" title="Someday / maybe" desc="Incubate — I might want to do this later" onClick={() => to('someday')} />
                   <Choice icon={BookOpen} tone="ink" title="Reference / support" desc="Useful information, no action required" onClick={() => to('reference')} />
                 </div>
