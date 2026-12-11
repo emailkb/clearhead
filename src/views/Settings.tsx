@@ -3,6 +3,7 @@ import { Bell, Bookmark, Download, Monitor, Share2, Moon, Plus, Repeat, Settings
 import { store, uid, useStore } from '../lib/store'
 import { pickData } from '../lib/store'
 import { chime } from '../lib/useAlarms'
+import { daysSinceBackup } from '../lib/selectors'
 import type { Data, Rule } from '../lib/types'
 import { Button, Card, Field, IconButton, Input, Kbd, PageHeader, Section, Segmented, Select } from '../components/ui'
 
@@ -11,6 +12,9 @@ export function Settings() {
   const s = store()
   const fileRef = useRef<HTMLInputElement>(null)
   const [ctx, setCtx] = useState({ name: '', emoji: '📍' })
+  const [persisted, setPersisted] = useState<boolean | null>(null)
+  useEffect(() => { navigator.storage?.persisted?.().then(setPersisted) }, [])
+  const sinceBackup = daysSinceBackup({ ...data, settings: { ...data.settings, sample: false } })
   const [rule, setRule] = useState<Omit<Rule, 'id' | 'enabled'>>({ match: '', createTitle: '', offsetDays: -3, dateKind: 'on' })
 
   const exportJson = () => {
@@ -19,6 +23,7 @@ export function Settings() {
     a.href = URL.createObjectURL(blob)
     a.download = `clearhead-${new Date().toISOString().slice(0, 10)}.json`
     a.click()
+    s.setSettings({ lastExportAt: new Date().toISOString() })
     URL.revokeObjectURL(a.href)
   }
   const importJson = async (f: File) => {
@@ -125,7 +130,11 @@ export function Settings() {
 
       <Section title="Your data">
         <Card className="p-4">
-          <p className="mb-3 text-sm text-muted">Everything is stored locally in this browser. Export regularly to back up or move to another device.</p>
+          <p className="mb-1 text-sm text-muted">Everything is stored locally in this browser. Export regularly to back up or move to another device.</p>
+          <p className="mb-3 text-sm">
+            Last backup: <b>{data.settings.lastExportAt ? (sinceBackup ? `${sinceBackup} day${sinceBackup === 1 ? '' : 's'} ago` : 'today') : 'never'}</b>
+            {persisted !== null && <span className="text-muted"> · {persisted ? 'browser storage is protected from automatic clearing' : 'this browser may clear site data it considers unused; export to be safe'}</span>}
+          </p>
           <div className="flex flex-wrap gap-2">
             <Button onClick={exportJson}><Download size={16} />Export JSON</Button>
             <Button onClick={() => fileRef.current?.click()}><Upload size={16} />Import JSON</Button>

@@ -163,7 +163,7 @@ describe('router', () => {
 
 import { parseQuickAdd } from './nlp'
 import { nextRepeat, DEFAULT_CONTEXTS } from './store'
-import { available, projectsDueReview } from './selectors'
+import { available, daysSinceBackup, projectsDueReview } from './selectors'
 
 describe('quick add parser', () => {
   const projects = [{ id: 'p1', title: 'Team offsite planned', status: 'active' as const }]
@@ -235,5 +235,19 @@ describe('availability', () => {
       { id: 'fresh', title: 'Fresh', status: 'active', createdAt: '2026-01-01T00:00:00Z', components: [], resourcePersonIds: [], lastReviewedAt: '2026-03-14T00:00:00Z' },
     ]
     expect(projectsDueReview(d, new Date('2026-03-15T12:00:00Z')).map((p) => p.id)).toEqual(['old'])
+  })
+})
+
+describe('backup reminder', () => {
+  const now = new Date('2026-03-20T12:00:00')
+  it('counts from the last export, else from the oldest record, and ignores sample or empty data', () => {
+    const d = emptyData()
+    expect(daysSinceBackup(d, now)).toBeNull()
+    d.actions = [{ id: 'a', title: 'a', dateKind: 'asap', personIds: [], createdAt: '2026-03-10T09:00:00' }]
+    expect(daysSinceBackup(d, now)).toBe(10)
+    d.settings.lastExportAt = '2026-03-18T09:00:00'
+    expect(daysSinceBackup(d, now)).toBe(2)
+    d.settings.sample = true
+    expect(daysSinceBackup(d, now)).toBeNull()
   })
 })

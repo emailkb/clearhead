@@ -2,22 +2,41 @@
 
 Clearhead is static files: build once, host anywhere. It uses relative paths (`base: './'`) and hash routing, so it works from any sub-path without server rewrites.
 
-## GitHub Pages (included)
+## GitHub Pages and Cloudflare Pages (included)
 
-`.github/workflows/deploy.yml` runs on every push to `main` (or manually from the Actions tab):
+`.github/workflows/deploy.yml` (*Deploy*) runs on every push to `main` (or manually from the Actions tab):
 
 1. `npm ci`
 2. `npm test`
 3. `npm run build` (typecheck + Vite build)
-4. Upload `dist/` and deploy to Pages
+4. Upload `dist/` and deploy it to GitHub Pages and, once its secrets exist, to Cloudflare Pages. Both get the same tested build.
 
-**One-time setup:** in the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**. Then re-run the workflow (Actions → *Deploy to GitHub Pages* → *Re-run*) or push a commit. The site will be served at:
+**One-time setup:** in the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**. Then re-run the workflow (Actions → *Deploy* → *Re-run*) or push a commit. The site will be served at:
 
 ```
 https://emailkb.github.io/clearhead/
 ```
 
 If the publish step fails with a "Pages not enabled" style error, the one-time setup hasn't been done yet.
+
+### Cloudflare Pages
+
+The `cloudflare` job uploads the build to the Cloudflare Pages project **clearhead** as a production deployment, served at `https://clearhead-f52.pages.dev`. Until both secrets below exist, the job is skipped and leaves a notice in the run, so GitHub Pages deploys aren't affected.
+
+**One-time setup:**
+
+1. In the Cloudflare dashboard, open **My Profile → API Tokens → Create Token → Create Custom Token**. Give it one permission, **Account → Cloudflare Pages → Edit**, limited to your account, and create it.
+2. Copy your **Account ID** from **Workers & Pages** (right-hand column) or from the dashboard URL.
+3. In the GitHub repository, open **Settings → Secrets and variables → Actions** and add two repository secrets: `CLOUDFLARE_API_TOKEN` (the token) and `CLOUDFLARE_ACCOUNT_ID`. Or from a terminal, where each command prompts for its value:
+
+   ```bash
+   gh secret set CLOUDFLARE_API_TOKEN --repo emailkb/clearhead
+   gh secret set CLOUDFLARE_ACCOUNT_ID --repo emailkb/clearhead
+   ```
+
+4. Re-run the latest *Deploy* run, or push to `main`.
+
+To deploy by hand instead: `npm run build`, then `npx wrangler pages deploy dist --project-name=clearhead --branch=main`.
 
 ## Any static host
 
