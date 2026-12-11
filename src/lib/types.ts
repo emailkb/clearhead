@@ -250,6 +250,8 @@ export type SortKey = 'context' | 'due' | 'priority' | 'project' | 'age' | 'ener
 export interface Settings {
   theme: 'system' | 'light' | 'dark'
   lastReviewAt?: string
+  /** Last JSON export, for the backup reminder. */
+  lastExportAt?: string
   reviewDay: number // 0 = Sunday
   twoMinuteSeconds: number
   actionSort: SortKey

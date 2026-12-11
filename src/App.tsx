@@ -106,6 +106,9 @@ export default function App() {
   const [section = ''] = useRoute()
   const runTicklers = useStore((s) => s.runTicklers)
 
+  // Ask the browser not to evict our data (Chromium and Safari decide silently; Firefox asks once).
+  useEffect(() => { navigator.storage?.persisted?.().then((p) => p || navigator.storage.persist()) }, [])
+
   // Tickler: drop due items into the in-basket on launch and whenever the tab regains focus.
   useEffect(() => {
     runTicklers()

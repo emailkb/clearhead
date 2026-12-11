@@ -86,7 +86,7 @@ Process takes the **top item first, one at a time**. The map on the left lights 
    - **Delegate** → choose the person and how (email, phone, text, note, their agenda) and an expected date. It goes to **Waiting For**, and can open your mail app.
    - **Defer** → set context, *when* (as soon as I can / only on… / due by… / start by…), project, area, and optional details.
 
-**Later** skips an item without losing it. **Pin guide** keeps the processing model on screen as a Post-it.
+**Later** skips an item without losing it. **Trash** and **Eliminate** can be undone from the toast for a few seconds. **Pin guide** keeps the processing model on screen as a Post-it.
 
 ## Next Actions
 
@@ -262,7 +262,7 @@ Six levels, read top-down. Tap a band of the fan to jump to its level.
 - **Tag anything → In-basket**: share-sheet and bookmarklet instructions.
 - **Contexts**: rename, re-emoji, reorder, add, delete.
 - **Rules**: "when a dated action containing *keyword* is created → add *action* N days before/after".
-- **Your data**: export / import JSON, load sample data, reset everything (both ask you to tap twice).
+- **Your data**: export / import JSON, load sample data, reset everything (both ask you to tap twice). Shows when you last exported and whether the browser has agreed to keep your data.
 - **Keyboard** reference.
 
 ## Phone tips
@@ -288,7 +288,7 @@ Six levels, read top-down. Tap a band of the fan to jump to its level.
 
 **Where is my data?** In this browser's `localStorage`. It isn't synced. Use Export / Import JSON to back up or move devices.
 
-**Will I lose data if I clear my browser?** Yes. Export first.
+**Will I lose data if I clear my browser?** Yes. Export first. Clearhead asks the browser to keep its data (Firefox shows a one-time prompt), and Today flags it when you haven't exported for 7+ days. Browsers may still clear data from sites you rarely open, especially Safari in a tab rather than an installed app, so keep exporting.
 
 **Why didn't an alarm fire?** Alarms need the app open. Phones may also pause background tabs, and notifications need permission.
 

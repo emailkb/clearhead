@@ -2,6 +2,16 @@
 
 All notable changes. Dates are when the change landed on `main`.
 
+## Unreleased
+
+### Added
+- **Backup reminder**: Today flags it when you haven't exported for 7+ days (or ever). Settings → Your data shows the last export and whether the browser keeps your data.
+- Clearhead asks the browser not to clear its storage (`navigator.storage.persist()`).
+- **Undo** for Trash and Eliminate while processing.
+
+### Fixed
+- Actions of projects set to Someday, Done or Dropped no longer appear on Next Actions, Today, What now?, the weekly review or the counts.
+
 ## 0.3.0 — 2026-11-27
 
 ### Added

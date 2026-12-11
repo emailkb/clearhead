@@ -24,6 +24,13 @@ export function somedayDue(d: Pick<Data, 'someday'>, ref: DateStr = today()) {
   return d.someday.filter((s) => s.review !== 'weekly' && s.reviewDate && s.reviewDate <= ref)
 }
 
+/** Days since the last export (or, if never exported, since the oldest action / project); null when there is nothing to back up. */
+export function daysSinceBackup(d: Pick<Data, 'actions' | 'projects' | 'settings'>, now: Date = new Date()): number | null {
+  if (d.settings.sample) return null
+  const since = d.settings.lastExportAt ?? [...d.actions, ...d.projects].map((x) => x.createdAt).sort()[0]
+  return since ? diffDays(toDateStr(now), toDateStr(new Date(since))) : null
+}
+
 export function daysSinceReview(d: Pick<Data, 'settings'>): number | null {
   if (!d.settings.lastReviewAt) return null
   return diffDays(today(), toDateStr(new Date(d.settings.lastReviewAt)))

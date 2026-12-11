@@ -96,7 +96,7 @@ Zustand 5 re-renders whenever a selector returns a new reference. Selectors that
 
 ## Testing
 
-- **Unit** (`npm test`, Vitest, 28 tests): dates, tickler, rules, alarms, share parsing, table rows, router, quick-add parser, repeats, sequential availability, review cadence.
+- **Unit** (`npm test`, Vitest, 30 tests): dates, tickler, rules, alarms, share parsing, table rows, router, quick-add parser, repeats, sequential and project-status availability, review cadence, backup reminder.
 - **Smoke** (Playwright scripts used during development): every screen at desktop and phone sizes with zero console errors; the processing flow; table, Post-it, share target, bookmarklet, alarm, swipe; quick add, repeats, sequential, goals, focus timer, mind sweep, project review; framed embedding.
 - **CI**: the deploy workflow runs `npm test` and `npm run build` (which typechecks) before publishing.
 

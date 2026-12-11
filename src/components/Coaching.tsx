@@ -2,7 +2,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { useState } from 'react'
 import { ArrowRight, CalendarClock, Flag, X } from 'lucide-react'
 import { store, useStore } from '../lib/store'
-import { daysSinceReview, missedCalendar, overdueWaiting, projectsWithoutNext, somedayDue } from '../lib/selectors'
+import { daysSinceBackup, daysSinceReview, missedCalendar, overdueWaiting, projectsWithoutNext, somedayDue } from '../lib/selectors'
 import { addDays, fmtDate, today } from '../lib/dates'
 import type { Action } from '../lib/types'
 import { Button, Input, cx } from './ui'
@@ -14,12 +14,15 @@ export function Flags() {
   const lateWaiting = useStore((s) => overdueWaiting(s).length)
   const someday = useStore((s) => somedayDue(s).length)
   const sinceReview = useStore((s) => daysSinceReview(s))
+  const sinceBackup = useStore((s) => daysSinceBackup(s))
+  const neverBackedUp = useStore((s) => !s.settings.lastExportAt)
   const flags: { text: React.ReactNode; href: string; tone: 'red' | 'amber' | 'ink' }[] = []
   if (inbox) flags.push({ text: <>You have <b>{inbox}</b> item{inbox > 1 ? 's' : ''} to process in your in-basket</>, href: '#/process', tone: 'red' })
   if (noNext) flags.push({ text: <>You have <b>{noNext}</b> project{noNext > 1 ? 's' : ''} with no next action defined</>, href: '#/projects/stalled', tone: 'red' })
   if (lateWaiting) flags.push({ text: <><b>{lateWaiting}</b> waiting-for item{lateWaiting > 1 ? 's are' : ' is'} past the expected date — time to nudge</>, href: '#/waiting', tone: 'amber' })
   if (someday) flags.push({ text: <><b>{someday}</b> someday/maybe idea{someday > 1 ? 's are' : ' is'} ready to reconsider</>, href: '#/someday', tone: 'ink' })
   if (sinceReview === null || sinceReview >= 7) flags.push({ text: sinceReview === null ? <>You haven’t done a weekly de-brief yet</> : <>Last weekly de-brief was <b>{sinceReview} days</b> ago</>, href: '#/review', tone: 'amber' })
+  if (sinceBackup !== null && sinceBackup >= 7) flags.push({ text: neverBackedUp ? <>Your data lives only in this browser and has <b>never been backed up</b></> : <>Last backup was <b>{sinceBackup} days</b> ago — export a fresh copy</>, href: '#/preferences', tone: 'amber' })
   if (!flags.length) return null
   return (
     <div className="card overflow-hidden rounded-2xl border border-line bg-surface shadow-card divide-y divide-line anim-rise">
