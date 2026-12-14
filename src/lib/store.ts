@@ -5,6 +5,7 @@ import type {
   RefList, Rule, Settings, SomedayItem, Tickler, WaitingFor,
 } from './types'
 import { addDays, addUnit, today, toDateStr } from './dates'
+import { emptyHabits, type Habits } from '../habits/model'
 
 export const uid = (): string =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -39,7 +40,7 @@ export function emptyData(): Data {
   return {
     inbox: [], actions: [], waiting: [], projects: [], someday: [], people: [], meetings: [],
     comms: [], ticklers: [], areas: [], contexts: DEFAULT_CONTEXTS.map((c) => ({ ...c })),
-    lists: [], rules: [], goals: [], horizons: {}, dayNotes: {}, dayThemes: {}, settings: { ...DEFAULT_SETTINGS }, review: { done: {} },
+    lists: [], rules: [], goals: [], horizons: {}, dayNotes: {}, dayThemes: {}, settings: { ...DEFAULT_SETTINGS }, review: { done: {} }, habits: emptyHabits(),
   }
 }
 
@@ -79,6 +80,7 @@ interface Store extends Data {
   setDayTheme: (d: DateStr, text: string) => void
   setSettings: (p: Partial<Settings>) => void
   setReviewStep: (key: string, done: boolean) => void
+  setHabits: (p: Partial<Habits>) => void
   finishReview: () => void
   runTicklers: () => number
   importData: (d: Data) => void
@@ -95,7 +97,7 @@ interface Store extends Data {
 
 const DATA_KEYS: (keyof Data)[] = [
   'inbox', 'actions', 'waiting', 'projects', 'someday', 'people', 'meetings', 'comms', 'ticklers',
-  'areas', 'contexts', 'lists', 'rules', 'goals', 'horizons', 'dayNotes', 'dayThemes', 'settings', 'review',
+  'areas', 'contexts', 'lists', 'rules', 'goals', 'horizons', 'dayNotes', 'dayThemes', 'settings', 'review', 'habits',
 ]
 
 export function pickData(s: Data): Data {
@@ -282,7 +284,8 @@ export const useStore = create<Store>()(
             review: { startedAt: s.review.startedAt ?? now(), done: { ...s.review.done, [key]: done } },
           })),
         finishReview: () =>
-          set((s) => ({ review: { done: {} }, settings: { ...s.settings, lastReviewAt: now() } })),
+          set((s) => ({ review: { done: {} }, settings: { ...s.settings, lastReviewAt: now() }, habits: { ...s.habits, weekly: [...new Set([...s.habits.weekly, today()])] } })),
+        setHabits: (p) => set((s) => ({ habits: { ...s.habits, ...p } })),
 
         runTicklers: () => {
           const ref = today()
@@ -435,6 +438,7 @@ export function sampleData(): Data {
   d.dayNotes = { [t]: 'Office closes early — leave by 5.' }
   d.dayThemes = { [t]: 'Office', [addDays(t, 1)]: 'Office', [addDays(t, 2)]: '→ PHL', [addDays(t, 3)]: 'PHL', [addDays(t, 4)]: '→ Home' }
   d.settings.lastReviewAt = ago(9)
+  d.habits.weekly = [addDays(t, -9), addDays(t, -16), addDays(t, -30)]
   return d
 }
 

@@ -25,6 +25,7 @@ import { Coaching } from './views/Coaching'
 import { Horizons } from './views/Horizons'
 import { Engage } from './views/Engage'
 import { Commitments } from './views/Commitments'
+import { Habits } from './habits/Habits'
 import { PostIt } from './components/PostIt'
 import { useAlarms } from './lib/useAlarms'
 import { sharedText } from './lib/extras'
@@ -94,7 +95,7 @@ const ROUTES: Record<string, () => React.ReactElement | null> = {
   '': Today, in: InBasket, process: Process, next: NextActions, projects: Projects, waiting: Waiting,
   someday: Someday, calendar: Calendar, people: People, meetings: Meetings, communicate: Communicate,
   areas: Areas, reference: Reference, review: Review, find: Find, preferences: Settings, settings: Settings,
-  coaching: Coaching, commitments: Commitments, capture: CaptureRoute, horizons: Horizons, engage: Engage,
+  coaching: Coaching, commitments: Commitments, capture: CaptureRoute, horizons: Horizons, engage: Engage, habits: Habits,
 }
 
 export default function App() {

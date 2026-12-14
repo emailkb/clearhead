@@ -3,7 +3,7 @@ import { Archive, ArrowLeft, Pin, BookOpen, Check, Clock, FolderKanban, Hourglas
 import { store, uid, useStore } from '../lib/store'
 import { go } from '../lib/router'
 import type { CommMethod, ID, InItem, SomedayReview } from '../lib/types'
-import { ActionForm, AreaSelect, blankDraft, VerbChips, withVerb, type ActionDraft } from '../components/ActionForm'
+import { ActionForm, AreaSelect, blankDraft, VerbChips, WordingHint, withVerb, type ActionDraft } from '../components/ActionForm'
 import { openComm } from '../components/GlobalSheets'
 import { ProcessMap, type MapNode } from '../components/Diagrams'
 import { buzz, chime } from '../lib/useAlarms'
@@ -342,6 +342,7 @@ export function Process() {
               <Card className="p-5 space-y-3">
                 <Question sub={projectId ? 'The project is saved. What’s the very next physical, visible action to move it forward?' : 'Make it concrete: a verb, and what you’d actually do.'}>What’s the next action?</Question>
                 <Input autoFocus value={action.title} onChange={(e) => setAction((a) => ({ ...a, title: e.target.value }))} onKeyDown={(e) => e.key === 'Enter' && action.title.trim() && to('twomin')} placeholder="e.g. Email Lee asking for the v2 build date" />
+                <WordingHint title={action.title} />
                 <VerbChips onPick={(v) => setAction((a) => ({ ...a, title: withVerb(a.title, v) }))} />
                 <Button variant="primary" disabled={!action.title.trim()} onClick={() => to('twomin')}>Continue</Button>
               </Card>

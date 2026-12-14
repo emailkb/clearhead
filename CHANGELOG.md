@@ -2,6 +2,11 @@
 
 All notable changes. Dates are when the change landed on `main`.
 
+## Unreleased
+
+### Added
+- **GTD Habits** module (after *The Getting Things Done Workbook*): five pillars holding the ten setup moves, which auto-tick where the app can see them; a 15-statement **self-check** with history; a **daily review** with a 14-day streak; an 8-week weekly-review streak; a nudge on vague next actions ("look into…") in Process and the action editor.
+
 ## 0.3.0 — 2026-11-27
 
 ### Added

@@ -38,6 +38,9 @@ A single-page React app with no backend. All state lives in one persisted Zustan
 | `ActionForm.tsx`, `ActionRow.tsx`, `ActionTable.tsx` | action editing, rows (with swipe), the grid view |
 | `Diagrams.tsx` | processing map, criteria funnel, horizons fan, inputs skyline |
 | `DayPanel.tsx`, `Coaching.tsx`, `CommandPalette.tsx`, `MindSweep.tsx`, `PostIt.tsx` | |
+| **`src/habits/`** | GTD Habits module: kept apart from the core views |
+| `model.ts` | the `Habits` data (`moves`, `checks`, `daily`, `weekly`), the ten moves by pillar with auto-detection (`newlyDone`), self-check statements and `band()`, `hits()` for streak dots, `vagueAction()` |
+| `Habits.tsx` | `#habits` pillars, `#habits-check` self-check, `#habits-daily` daily review |
 | **`src/views/`** | one file per screen; detail pages (project, person, meeting, area, list) live in the same file as their list |
 
 ## Data model (abridged; see `types.ts`)

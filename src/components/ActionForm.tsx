@@ -6,6 +6,7 @@ import type { Action, DateKind, ID, Unit } from '../lib/types'
 const REPEATS: [string, string][] = [['1-day', 'Every day'], ['1-week', 'Every week'], ['2-week', 'Every 2 weeks'], ['1-month', 'Every month'], ['3-month', 'Every 3 months'], ['1-year', 'Every year']]
 import { store, useStore } from '../lib/store'
 import { ACTION_VERBS } from '../lib/triggers'
+import { vagueAction } from '../habits/model'
 import { today } from '../lib/dates'
 import { Chip, Field, Input, Segmented, Select, Textarea, cx } from './ui'
 
@@ -25,6 +26,12 @@ export function withVerb(title: string, verb: string): string {
   const [first, ...rest] = title.split(' ')
   if (ACTION_VERBS.includes(first)) return [verb, ...rest].join(' ')
   return title ? `${verb} ${title}` : `${verb} `
+}
+
+/** GTD Habits: nudge vague next actions ("look into…") toward a concrete step. */
+export function WordingHint({ title }: { title: string }) {
+  const hint = vagueAction(title)
+  return hint ? <p role="status" className="mt-1 text-xs text-amber">{hint}</p> : null
 }
 
 export function VerbChips({ onPick }: { onPick: (verb: string) => void }) {
@@ -131,6 +138,7 @@ export function ActionForm({ draft, set, autoFocus, hideTitle }: { draft: Action
           <Field label="Next action — the very next physical, visible step">
             <Input autoFocus={autoFocus} value={draft.title} onChange={(e) => set({ title: e.target.value })} placeholder="e.g. Call Sam re: venue quotes" />
           </Field>
+          <WordingHint title={draft.title} />
           <VerbChips onPick={(v) => set({ title: withVerb(draft.title, v) })} />
         </div>
       )}

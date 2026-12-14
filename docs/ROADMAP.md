@@ -11,7 +11,7 @@ Ideas in rough priority order. None of these are scheduled; open an issue to dis
 
 ## Later
 - **Natural-language dates in Process** (reuse `nlp.ts` in the defer step).
-- **Statistics**: completion trends, average in-basket age, review streak.
+- **Statistics**: completion trends, average in-basket age. (Review streaks live in GTD Habits.)
 - **Shared lists / agendas** with another person.
 - **Localization** (dates, week start, translations).
 - **Attachments** in reference lists (files stored in IndexedDB).
