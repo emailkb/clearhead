@@ -5,6 +5,7 @@ import type {
   RefList, Rule, Settings, SomedayItem, Tickler, WaitingFor,
 } from './types'
 import { addDays, addUnit, today, toDateStr } from './dates'
+import { storageKey } from './preview'
 
 export const uid = (): string =>
   typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -327,7 +328,7 @@ export const useStore = create<Store>()(
       }
     },
     {
-      name: 'clearhead:v1',
+      name: storageKey('clearhead:v1'),
       version: 1,
       partialize: (s) => pickData(s),
     },

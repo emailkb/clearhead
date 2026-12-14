@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { addDays, addUnit, diffDays, relDate, weekDays } from './dates'
 import { emptyData, evaluateTickler, rulesFor, sampleData } from './store'
 import { dayView, find, missedCalendar, projectsWithoutNext, sortActions } from './selectors'
+import { branchKey } from './preview'
 import type { Action, Tickler } from './types'
 
 const REF = '2026-03-15' // a Sunday
@@ -235,5 +236,14 @@ describe('availability', () => {
       { id: 'fresh', title: 'Fresh', status: 'active', createdAt: '2026-01-01T00:00:00Z', components: [], resourcePersonIds: [], lastReviewedAt: '2026-03-14T00:00:00Z' },
     ]
     expect(projectsDueReview(d, new Date('2026-03-15T12:00:00Z')).map((p) => p.id)).toEqual(['old'])
+  })
+})
+
+describe('branch previews', () => {
+  it('keeps the live app on its own keys and gives each preview separate ones', () => {
+    expect(branchKey('clearhead:v1', '')).toBe('clearhead:v1')
+    expect(branchKey('clearhead:alarms-fired', '')).toBe('clearhead:alarms-fired')
+    expect(branchKey('clearhead:v1', 'claude/some-work')).toBe('preview:claude/some-work:clearhead:v1')
+    expect(branchKey('clearhead:v1', 'a')).not.toBe(branchKey('clearhead:v1', 'b'))
   })
 })

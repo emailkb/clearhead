@@ -1,12 +1,13 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
-  BookOpen, CalendarDays, Compass, FolderKanban, Hourglass, Inbox, LayoutDashboard, ListChecks, MessageSquare,
+  BookOpen, CalendarDays, Compass, FolderKanban, GitBranch, Hourglass, Inbox, LayoutDashboard, ListChecks, MessageSquare,
   Lightbulb, MoreHorizontal, Mountain, Target, Plus, ScrollText, RefreshCw, Search, Settings, Sparkles, Users, Waves, Presentation, Workflow,
 } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { useUI, ui } from '../lib/ui'
 import { go, useRoute } from '../lib/router'
 import { available, overdueWaiting, projectsWithoutNext } from '../lib/selectors'
+import { previewBranch } from '../lib/preview'
 import { Hand, Kbd, Sheet, cx } from './ui'
 
 export interface NavItem { href: string; label: string; icon: typeof Inbox; match: string; count?: (s: ReturnType<typeof useStore.getState>) => number; tone?: 'ink' | 'red' }
@@ -167,6 +168,16 @@ function MoreTile({ item, onClose }: { item: NavItem; onClose: () => void }) {
   )
 }
 
+/** On every page of a branch preview, which keeps its data apart from the live app's (see lib/preview.ts). */
+function PreviewBanner() {
+  return (
+    <div role="note" className="mb-4 flex items-start gap-3 rounded-2xl border border-dashed border-ink/40 bg-ink-soft/50 px-4 py-2.5 text-[13px] no-print">
+      <GitBranch size={16} className="mt-0.5 shrink-0 text-ink" />
+      <span><b>Preview of <code className="wrap-anywhere">{previewBranch}</code>.</b> Its data is separate from your live Clearhead. To try it with your own, export JSON from the live app and import it here under Settings → Your data.</span>
+    </div>
+  )
+}
+
 export function Shell({ children }: { children: ReactNode }) {
   const [section] = useRoute()
   const [more, setMore] = useState(false)
@@ -204,7 +215,10 @@ export function Shell({ children }: { children: ReactNode }) {
         <button aria-label="Find" onClick={() => ui().set({ paletteOpen: true })} className="grid place-items-center size-10 rounded-xl text-muted hover:text-fg"><Search size={20} /></button>
       </header>
       <main className="lg:pl-64">
-        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-10 pt-5 lg:pt-10 pb-32 lg:pb-16 print-full">{children}</div>
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-10 pt-5 lg:pt-10 pb-32 lg:pb-16 print-full">
+          {previewBranch && <PreviewBanner />}
+          {children}
+        </div>
       </main>
       <TabBar section={section ?? ''} onMore={() => setMore(true)} />
       <MoreSheet open={more} onClose={() => setMore(false)} />

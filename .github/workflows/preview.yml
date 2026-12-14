@@ -1,0 +1,19 @@
+name: Request branch preview
+
+# Pages deploys always run on main (see deploy.yml). A push to any other branch
+# asks main's deploy workflow to rebuild the site, which includes this branch's
+# preview at /preview/<branch>/.
+on:
+  push:
+    branches-ignore: [main]
+
+permissions:
+  actions: write
+
+jobs:
+  request:
+    runs-on: ubuntu-latest
+    steps:
+      - run: gh workflow run deploy.yml --repo "$GITHUB_REPOSITORY" --ref main
+        env:
+          GH_TOKEN: ${{ github.token }}

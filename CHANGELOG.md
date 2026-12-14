@@ -2,6 +2,11 @@
 
 All notable changes. Dates are when the change landed on `main`.
 
+## Unreleased
+
+### Added
+- **Branch previews** on GitHub Pages: every branch except `main` is built at `/preview/<branch>/`, listed at `/preview/`. A preview keeps its data separate from the live app, skips the service worker and shows a banner. See [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md#branch-previews).
+
 ## 0.3.0 — 2026-11-27
 
 ### Added

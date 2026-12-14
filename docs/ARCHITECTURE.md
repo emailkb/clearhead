@@ -86,7 +86,7 @@ IDs are UUIDs (`crypto.randomUUID`, with a fallback). Dates are local `YYYY-MM-D
 - **Tickler** (`evaluateTickler()`): jumps recurring ticklers to the latest occurrence on or before today, so missed ones collapse into one notice. Surfaces into In on the notify date, once per occurrence (`surfacedFor`). Runs on launch and when the tab becomes visible.
 - **Rules** (`rulesFor()`): when a dated action is created, matching rules add offset follow-ups (never chained).
 - **Undo**: destructive operations snapshot the data first; a toast offers *Undo*.
-- **Persistence**: `persist` middleware, key `clearhead:v1`, `partialize` keeps only `Data`. New top-level keys fall back to their defaults when loading older saves, because of persist's shallow merge.
+- **Persistence**: `persist` middleware, key `clearhead:v1` (branch previews prefix their keys; see `lib/preview.ts`), `partialize` keeps only `Data`. New top-level keys fall back to their defaults when loading older saves, because of persist's shallow merge.
 - **Routing**: `#section` or `#section-id` (`#calendar-2026-03-15`). A document-level click handler converts legacy `href="#/…"` links. These names suit sandboxed viewers that only pass plain `#name` hashes.
 - **Embedding**: when framed, `html.framed` hides print buttons. Confirmations are in-page, because `window.confirm` may be blocked. The theme follows the host's `data-theme`.
 
