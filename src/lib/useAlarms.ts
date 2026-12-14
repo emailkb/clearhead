@@ -2,9 +2,8 @@ import { useEffect } from 'react'
 import { store, useStore } from './store'
 import { dueAlarms } from './extras'
 import { fmtTime } from './dates'
-import { storageKey } from './preview'
 
-const KEY = storageKey('clearhead:alarms-fired')
+const KEY = 'clearhead:alarms-fired'
 const loadFired = (): Set<string> => { try { return new Set(JSON.parse(localStorage.getItem(KEY) ?? '[]')) } catch { return new Set() } }
 const saveFired = (s: Set<string>) => { try { localStorage.setItem(KEY, JSON.stringify([...s].slice(-300))) } catch { /* storage unavailable */ } }
 

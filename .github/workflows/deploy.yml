@@ -1,13 +1,8 @@
 name: Deploy to GitHub Pages
 
-# A repository has one Pages site, so every deploy rebuilds all of it: main at
-# the root and every other branch under /preview/<branch>/. Pushes to other
-# branches start this through preview.yml, so it always runs on main, and
-# deleting a branch redeploys without its preview.
 on:
   push:
     branches: [main]
-  delete:
   workflow_dispatch:
 
 permissions:
@@ -31,7 +26,6 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run build
-      - run: scripts/build-previews.sh dist/preview
       - uses: actions/configure-pages@v5
         with:
           enablement: true

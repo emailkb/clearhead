@@ -4,13 +4,12 @@ Clearhead is static files: build once, host anywhere. It uses relative paths (`b
 
 ## GitHub Pages (included)
 
-`.github/workflows/deploy.yml` runs on every push to `main`, when another branch is pushed or deleted (see [Branch previews](#branch-previews)), or manually from the Actions tab. It always runs on `main`:
+`.github/workflows/deploy.yml` runs on every push to `main` (or manually from the Actions tab):
 
 1. `npm ci`
 2. `npm test`
 3. `npm run build` (typecheck + Vite build)
-4. `scripts/build-previews.sh dist/preview` (branch previews)
-5. Upload `dist/` and deploy to Pages
+4. Upload `dist/` and deploy to Pages
 
 **One-time setup:** in the repository, open **Settings → Pages** and set **Source** to **GitHub Actions**. Then re-run the workflow (Actions → *Deploy to GitHub Pages* → *Re-run*) or push a commit. The site will be served at:
 
@@ -19,28 +18,6 @@ https://emailkb.github.io/clearhead/
 ```
 
 If the publish step fails with a "Pages not enabled" style error, the one-time setup hasn't been done yet.
-
-### Branch previews
-
-A repository has one Pages site, so every deploy rebuilds all of it: `main` at the root, and every other branch under `preview/<branch>/`.
-
-```
-https://emailkb.github.io/clearhead/preview/            list of current previews
-https://emailkb.github.io/clearhead/preview/<branch>/   one branch
-```
-
-- Pushing to any branch other than `main` runs `.github/workflows/preview.yml`, which starts the deploy workflow on `main`. Deploys never run from other branches, so the `github-pages` environment needs no extra deployment rules.
-- Deleting a branch redeploys the site without its preview.
-- Previews share the live app's address, and with it browser storage. Each preview is built with `VITE_PREVIEW=<branch>` (see `src/lib/preview.ts`), which:
-  - keeps its data under its own keys (`preview:<branch>:clearhead:v1`) and never touches the live app's;
-  - skips the service worker, so previews don't work offline;
-  - shows a banner on every page and titles the tab *Preview · Clearhead*.
-
-  To try a preview with your real data, export JSON from the live app and import it in the preview.
-- The live app's service worker leaves `preview/` to the network, so previews never fill its offline cache.
-- A branch is skipped, with a warning in the workflow log, if its build fails or its code predates `VITE_PREVIEW` (merge `main` into it). A skipped preview never blocks the live site's deploy.
-- In a branch's preview path, characters other than letters, digits, `.`, `_`, `/` and `-` become `-`.
-- The repository is public, so its branches, and their previews, are public too.
 
 ## Any static host
 
