@@ -4,7 +4,8 @@ Clearhead starts from two artifacts and a round of research:
 
 1. **David Allen's 1994 software sketches**: 19 hand-drawn pages on graph paper describing GTD software, shared by the project owner. They are not included in this repository.
 2. **The GTD workflow poster**: used as the reference for the visual language (see [DESIGN.md](DESIGN.md)).
-3. **Research** into GTD concepts the sketches only hint at, and into how established GTD apps handle them.
+3. **The Getting Things Done Workbook** (David Allen & Brandon Hall, 2019): its ten moves, self-assessment and daily review shape the GTD Habits module.
+4. **Research** into GTD concepts the sketches only hint at, and into how established GTD apps handle them.
 
 This page maps each idea to the feature that implements it, and lists sources.
 
@@ -112,6 +113,11 @@ Sources: [Mind Sweep (FacileThings)](https://facilethings.com/gtd-dictionary/en/
   **In Clearhead:** a similar syntax mapped onto GTD concepts: `@` for context, `#` for project, `due` / `start` / `on` for the "one only" date kinds, plus repeats.
   Source: [Use Task Quick Add in Todoist](https://www.todoist.com/help/articles/use-quick-add-in-todoist-va4Lhpzz)
 - **Repeating actions** are common across GTD apps. Clearhead's two modes are *after done* and *on schedule*, the latter skipping missed cycles.
+
+### From the GTD Workbook
+The workbook turns the five steps into ten setup moves to do in order, about two a week, with a dated progress tracker, a 15-statement self-assessment taken before and after, and a daily review (calendar, emergency scan, lists, clarifying time, the four criteria).
+
+**In Clearhead:** the GTD Habits module, kept separate from the core screens. The five steps are its pillars, each holding its moves and a live habit signal. Self-check statements, move titles and daily-review prompts are our own wording.
 
 ## 3. Design decisions worth knowing
 

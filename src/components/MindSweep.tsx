@@ -3,6 +3,7 @@ import { ArrowLeft, ArrowRight, Check } from 'lucide-react'
 import { store } from '../lib/store'
 import { FULL_TRIGGERS, QUICK_TRIGGERS } from '../lib/triggers'
 import { Button, Hand, Sheet, Textarea } from './ui'
+import { today } from '../lib/dates'
 
 const STEPS = [{ group: 'Warm-up: what’s loudest?', items: QUICK_TRIGGERS.map((t) => t.label.replace('?', '')) }, ...FULL_TRIGGERS]
 
@@ -16,7 +17,8 @@ export function MindSweep({ open, onClose }: { open: boolean; onClose: () => voi
     if (n) { store().capture(text, 'capture'); setTotal((t) => t + n) }
     setText('')
   }
-  const finish = () => { flush(); store().toast(`Mind sweep done — ${total + text.split('\n').filter((l) => l.trim()).length} items in In`); setI(0); setTotal(0); onClose() }
+  // GTD Habits move 3 (a full mind sweep); keeps the first date if already done.
+  const finish = () => { flush(); store().setHabits({ moves: { 3: today(), ...store().habits.moves } }); store().toast(`Mind sweep done — ${total + text.split('\n').filter((l) => l.trim()).length} items in In`); setI(0); setTotal(0); onClose() }
   const step = STEPS[i]
   const last = i === STEPS.length - 1
   return (

@@ -1,6 +1,7 @@
 // Core data model. Mirrors the 1994 sketch set: In-basket, Projects, Next Actions,
 // Waiting For, Calendar/Tickler, Persons, Meetings, Communication, Someday/Maybe,
 // Areas of Focus, Reference lists, Weekly de-briefing.
+import type { Habits } from '../habits/model'
 
 export type ID = string
 /** Local calendar date, `YYYY-MM-DD`. */
@@ -293,4 +294,6 @@ export interface Data {
   dayThemes: Record<DateStr, string>
   settings: Settings
   review: ReviewState
+  /** GTD Habits module (src/habits). */
+  habits: Habits
 }

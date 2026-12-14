@@ -16,6 +16,7 @@ This guide walks through every screen in roughly the order you'd use them in a d
 - [Weekly De-brief](#weekly-de-brief)
 - [Horizons of Focus and Areas](#horizons-of-focus-and-areas)
 - [Commitments, Coaching, Find](#commitments-coaching-find)
+- [GTD Habits](#gtd-habits)
 - [Settings](#settings)
 - [Phone tips](#phone-tips)
 - [Keyboard shortcuts](#keyboard-shortcuts)
@@ -41,9 +42,10 @@ Colours mean the same thing everywhere (see [DESIGN.md](DESIGN.md)):
 
 ## Getting started
 
-On first open you'll see two choices:
+On first open you'll see three choices:
 
 - **Start with a mind sweep** opens the capture sheet so you can empty your head into the in-basket.
+- **Follow the 10 moves** opens [GTD Habits](#gtd-habits), a step-by-step setup path.
 - **Explore with sample data** loads a realistic week: four projects, three people, a meeting, ticklers, goals, and a sequential project. A banner reminds you it's sample data. **Clear sample data** (or Settings → Reset everything) gives you a clean start, and you can undo straight after.
 
 Your data stays in this browser only. See [FAQ](#faq) for backups.
@@ -253,6 +255,23 @@ Six levels, read top-down. Tap a band of the fan to jump to its level.
 - **Commitments**: a paper-style pack of calendar, next actions by context, projects with their next action, waiting for, agendas by person, someday, and areas & goals. Filter by person, project, area and dates, then **Print** or save as PDF.
 - **Coaching**: the three thinking models (processing, project planning, weekly de-brief). **Pin as Post-it** floats one over every screen. Also lists the coaching messages the app shows and when.
 - **Find** (and ⌘K): search everything by keyword; filter by person, project, area, date range; include or hide completed.
+
+## GTD Habits
+
+A separate module (sidebar → **Habits**) for building the GTD habit, after *The Getting Things Done Workbook*'s ten moves. The five steps are its pillars:
+
+| Pillar | Moves | Habit signal |
+|---|---|---|
+| Capture | 1 one in-tray for paper · 2 a capture tool at hand · 3 a full mind sweep | items waiting in In |
+| Clarify | 4 in-basket to empty · 5 email inbox to zero | next actions that start vaguely |
+| Organize | 6 next actions, waiting for and someday lists · 7 one projects list, a next action on each · 8 reference folders | projects without a next action |
+| Reflect | 9 a first weekly review | weeks reviewed (last 8) |
+| Engage | 10 a daily review | days reviewed (last 14) |
+
+- **Moves** that Clearhead can see (3, 4, 6, 7, 9, 10) tick themselves and keep the date. The rest happen off-screen (paper, email, folders), so tick them by hand.
+- **Self-check**: fifteen statements rated 1 to 5, scored out of 75. Take it before the moves and retake it later; past results show side by side, and low scores point to the move that helps.
+- **Daily review**: calendar first, an emergency scan, your lists, time to clarify, then the four criteria. **Mark today's review done** adds a day to the streak.
+- **Wording check**: in Process and the action editor, a next action that starts with "look into", "deal with", "handle" and similar gets a nudge toward a concrete verb.
 
 ## Settings
 

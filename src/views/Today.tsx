@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { ArrowRight, Compass, Inbox, Plus, Sparkles, Waves, Workflow } from 'lucide-react'
+import { ArrowRight, Compass, Inbox, Plus, Sparkles, Sprout, Waves, Workflow } from 'lucide-react'
 import { store, useStore } from '../lib/store'
 import { available, dayLoad, dayView, projectsDueReview, sortActions } from '../lib/selectors'
 import { dayNum, dow, fmtDate, today, weekDays, addDays } from '../lib/dates'
@@ -94,6 +94,7 @@ function Welcome() {
         </p>
         <div className="mt-5 flex flex-wrap gap-2">
           <Button variant="primary" onClick={() => { store().setSettings({ onboarded: true }); ui().set({ captureOpen: true }) }}><Inbox size={16} />Start with a mind sweep</Button>
+          <a href="#/habits"><Button variant="secondary" onClick={() => store().setSettings({ onboarded: true })}><Sprout size={16} />Follow the 10 moves</Button></a>
           <Button variant="secondary" onClick={() => store().loadSample()}><Sparkles size={16} />Explore with sample data</Button>
         </div>
       </div>

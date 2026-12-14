@@ -1,7 +1,7 @@
 import { useEffect, useState, type ReactNode } from 'react'
 import {
   BookOpen, CalendarDays, Compass, FolderKanban, Hourglass, Inbox, LayoutDashboard, ListChecks, MessageSquare,
-  Lightbulb, MoreHorizontal, Mountain, Target, Plus, ScrollText, RefreshCw, Search, Settings, Sparkles, Users, Waves, Presentation, Workflow,
+  Lightbulb, MoreHorizontal, Mountain, Target, Plus, ScrollText, RefreshCw, Search, Settings, Sparkles, Users, Waves, Presentation, Workflow, Sprout,
 } from 'lucide-react'
 import { useStore } from '../lib/store'
 import { useUI, ui } from '../lib/ui'
@@ -12,7 +12,7 @@ import { Hand, Kbd, Sheet, cx } from './ui'
 export interface NavItem { href: string; label: string; icon: typeof Inbox; match: string; count?: (s: ReturnType<typeof useStore.getState>) => number; tone?: 'ink' | 'red' }
 
 /** Stage colours follow the poster: lime = inputs, teal = defining work, orange = predefined work. */
-export const STAGE_TONE: Record<string, string> = { Engage: 'bg-act', 'Capture & clarify': 'bg-lime', Organize: 'bg-act', Connect: 'bg-ink', Reflect: 'bg-ink' }
+export const STAGE_TONE: Record<string, string> = { Engage: 'bg-act', 'Capture & clarify': 'bg-lime', Organize: 'bg-act', Connect: 'bg-ink', Reflect: 'bg-ink', Habits: 'bg-green' }
 
 export const NAV: { stage: string; items: NavItem[] }[] = [
   { stage: 'Engage', items: [
@@ -43,6 +43,9 @@ export const NAV: { stage: string; items: NavItem[] }[] = [
     { href: '/commitments', label: 'Commitments', icon: ScrollText, match: 'commitments' },
     { href: '/coaching', label: 'Coaching', icon: Lightbulb, match: 'coaching' },
     { href: '/find', label: 'Find', icon: Search, match: 'find' },
+  ] },
+  { stage: 'Habits', items: [
+    { href: '/habits', label: 'GTD Habits', icon: Sprout, match: 'habits' },
   ] },
 ]
 
