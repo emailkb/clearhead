@@ -4,6 +4,8 @@ import { store, useStore } from '../lib/store'
 import { go, useRoute } from '../lib/router'
 import { fmtDate, today } from '../lib/dates'
 import { isOpen, projectsWithoutNext } from '../lib/selectors'
+import { card, cardOfDay } from '../lib/cards'
+import { Principle } from '../components/Coaching'
 import { Button, Card, CheckCircle, Hand, PageHeader, Section, cx } from '../components/ui'
 import { MAX_SCORE, MOVES, PILLARS, SELF_CHECK, band, hits, newlyDone, vagueAction, type Pillar } from './model'
 
@@ -99,6 +101,10 @@ function Pillars() {
                       <div className="mt-0.5 flex flex-wrap gap-x-3 text-xs">
                         {at ? <span className="text-green">Done {fmtDate(at)}</span> : m.done && <span className="text-muted">Ticks itself when done</span>}
                         {m.href && <a className="font-medium text-ink hover:underline" href={m.href}>Open</a>}
+                        <details className="open:basis-full">
+                          <summary className="cursor-pointer font-medium text-ink">Why</summary>
+                          <p className="mt-0.5 text-[13px] text-muted">{card(m.why)?.text}</p>
+                        </details>
                       </div>
                     </div>
                   </li>
@@ -200,6 +206,7 @@ function DailyReview() {
     <>
       <PageHeader kicker="habits · engage" title="Daily review" subtitle="Five minutes, in the morning or the night before." actions={<Back />} />
       <p className="mb-4 text-[13px] text-muted"><Dots on={hits(daily, 14, 1)} label="days reviewed" /></p>
+      <div className="mb-4"><Principle c={cardOfDay(t)} label="Thought for today" /></div>
       <Card className="divide-y divide-line">
         {DAILY.map((s, i) => (
           <div key={s.title} className="flex items-center gap-3 px-4 py-3">

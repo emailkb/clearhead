@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { addDays } from '../lib/dates'
+import { CARDS, CARD_GROUPS, card, cardOfDay } from '../lib/cards'
 import { emptyData, sampleData } from '../lib/store'
 import { MAX_SCORE, MOVES, SELF_CHECK, band, hits, newlyDone, vagueAction } from './model'
 
@@ -44,5 +45,22 @@ describe('habits', () => {
     expect(newlyDone(d)).toContain(4)
     d.habits.moves[4] = REF
     expect(newlyDone(d)).not.toContain(4)
+  })
+
+  it('gives every move a why card', () => {
+    expect(MOVES.every((m) => card(m.why))).toBe(true)
+  })
+
+  it('shows one card a day and walks the whole deck', () => {
+    expect(CARDS.map((c) => c.n)).toEqual(Array.from({ length: 64 }, (_, i) => i + 1))
+    const deck = Array.from({ length: 64 }, (_, i) => cardOfDay(addDays(REF, i)).n)
+    expect(new Set(deck).size).toBe(64)
+    expect(cardOfDay(addDays(REF, 64))).toBe(cardOfDay(REF))
+    expect(cardOfDay('2025-06-01')).toBeDefined() // before the deck's start date
+  })
+
+  it('puts every card in exactly one group', () => {
+    const grouped = CARD_GROUPS.flatMap((g) => g.cards).sort((a, b) => a - b)
+    expect(grouped).toEqual(CARDS.map((c) => c.n))
   })
 })

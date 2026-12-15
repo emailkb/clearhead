@@ -5,7 +5,19 @@ import { store, useStore } from '../lib/store'
 import { daysSinceReview, missedCalendar, overdueWaiting, projectsWithoutNext, somedayDue } from '../lib/selectors'
 import { addDays, fmtDate, today } from '../lib/dates'
 import type { Action } from '../lib/types'
-import { Button, Input, cx } from './ui'
+import type { CARDS } from '../lib/cards'
+import { Button, Card, Hand, Input, cx } from './ui'
+
+/** One principle from the GTD card deck. */
+export function Principle({ c, label }: { c: (typeof CARDS)[number]; label?: string }) {
+  return (
+    <Card className="p-4">
+      {label && <Hand tone="green" className="mb-1 block text-base">{label}</Hand>}
+      <div className="text-sm font-semibold">{c.title}</div>
+      <p className="mt-0.5 text-[13px] text-muted">{c.text}</p>
+    </Card>
+  )
+}
 
 /** Red flags from the "Initial / Current View" sketch. */
 export function Flags() {

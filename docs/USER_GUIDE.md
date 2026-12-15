@@ -253,7 +253,7 @@ Six levels, read top-down. Tap a band of the fan to jump to its level.
 ## Commitments, Coaching, Find
 
 - **Commitments**: a paper-style pack of calendar, next actions by context, projects with their next action, waiting for, agendas by person, someday, and areas & goals. Filter by person, project, area and dates, then **Print** or save as PDF.
-- **Coaching**: the three thinking models (processing, project planning, weekly de-brief). **Pin as Post-it** floats one over every screen. Also lists the coaching messages the app shows and when.
+- **Coaching**: the three thinking models (processing, project planning, weekly de-brief). **Pin as Post-it** floats one over every screen. Also lists the coaching messages the app shows and when, and the 64 **principles** from David Allen's GTD card deck, in our own words. They show one at a time: use the arrows, swipe, or tap a group (Capture, Clarify, Organize, Reflect, Engage, Purpose and perspective, Mindset). **Export PDF** opens the print dialog with the whole deck laid out by group; choose **Save as PDF**. Each time you open Clearhead, a launch screen shows one at random and stays until you tap, swipe or press any key. Its **What's on your mind?** button goes straight to the capture box. Sharing into Clearhead or using the capture bookmarklet skips it.
 - **Find** (and ⌘K): search everything by keyword; filter by person, project, area, date range; include or hide completed.
 
 ## GTD Habits
@@ -268,9 +268,9 @@ A separate module (sidebar → **Habits**) for building the GTD habit, after *Th
 | Reflect | 9 a first weekly review | weeks reviewed (last 8) |
 | Engage | 10 a daily review | days reviewed (last 14) |
 
-- **Moves** that Clearhead can see (3, 4, 6, 7, 9, 10) tick themselves and keep the date. The rest happen off-screen (paper, email, folders), so tick them by hand.
+- **Moves** that Clearhead can see (3, 4, 6, 7, 9, 10) tick themselves and keep the date. The rest happen off-screen (paper, email, folders), so tick them by hand. **Why** under each move opens the principle behind it.
 - **Self-check**: fifteen statements rated 1 to 5, scored out of 75. Take it before the moves and retake it later; past results show side by side, and low scores point to the move that helps.
-- **Daily review**: calendar first, an emergency scan, your lists, time to clarify, then the four criteria. **Mark today's review done** adds a day to the streak.
+- **Daily review**: a thought for today from the GTD card deck, then calendar first, an emergency scan, your lists, time to clarify, and the four criteria. **Mark today's review done** adds a day to the streak.
 - **Wording check**: in Process and the action editor, a next action that starts with "look into", "deal with", "handle" and similar gets a nudge toward a concrete verb.
 
 ## Settings

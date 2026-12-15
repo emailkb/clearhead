@@ -23,6 +23,8 @@ export const PILLARS: Pillar[] = ['Capture', 'Clarify', 'Organize', 'Reflect', '
 
 export interface Move {
   n: number
+  /** The card (see lib/cards) that says why this move matters. */
+  why: number
   pillar: Pillar
   title: string
   how: string
@@ -32,21 +34,21 @@ export interface Move {
 }
 
 export const MOVES: Move[] = [
-  { n: 1, pillar: 'Capture', title: 'One in-tray for paper', how: 'One at work, one at home. Every loose note, letter and receipt lands there.' },
-  { n: 2, pillar: 'Capture', title: 'A capture tool always at hand', how: 'Pad and pen, or your phone. Here: the + button, ⌘K, or share to Clearhead.', href: '#/in' },
+  { n: 1, why: 3, pillar: 'Capture', title: 'One in-tray for paper', how: 'One at work, one at home. Every loose note, letter and receipt lands there.' },
+  { n: 2, why: 39, pillar: 'Capture', title: 'A capture tool always at hand', how: 'Pad and pen, or your phone. Here: the + button, ⌘K, or share to Clearhead.', href: '#/in' },
   // Dated when the guided mind sweep finishes (see MindSweep).
-  { n: 3, pillar: 'Capture', title: 'A full mind sweep', how: 'Write down everything that has your attention. The guided sweep is in the In-basket.', href: '#/in' },
-  { n: 4, pillar: 'Clarify', title: 'In-basket to empty', how: 'Top item first: what is it, is it actionable, what’s the next action?', href: '#/process',
+  { n: 3, why: 5, pillar: 'Capture', title: 'A full mind sweep', how: 'Write down everything that has your attention. The guided sweep is in the In-basket.', href: '#/in' },
+  { n: 4, why: 26, pillar: 'Clarify', title: 'In-basket to empty', how: 'Top item first: what is it, is it actionable, what’s the next action?', href: '#/process',
     done: (d) => !d.inbox.length && d.actions.length + d.projects.length + d.waiting.length + d.someday.length > 0 },
-  { n: 5, pillar: 'Clarify', title: 'Email inbox to zero', how: 'The same questions for every email. Each one leaves: done, filed, or on a list.' },
-  { n: 6, pillar: 'Organize', title: 'Next actions, waiting for and someday lists', how: 'At least one item on each list.', href: '#/next',
+  { n: 5, why: 32, pillar: 'Clarify', title: 'Email inbox to zero', how: 'The same questions for every email. Each one leaves: done, filed, or on a list.' },
+  { n: 6, why: 23, pillar: 'Organize', title: 'Next actions, waiting for and someday lists', how: 'At least one item on each list.', href: '#/next',
     done: (d) => d.actions.some(isOpen) && d.waiting.some((w) => !w.receivedAt) && d.someday.length > 0 },
-  { n: 7, pillar: 'Organize', title: 'One projects list, a next action on each', how: 'Name each project by its outcome, then write its very next step.', href: '#/projects',
+  { n: 7, why: 55, pillar: 'Organize', title: 'One projects list, a next action on each', how: 'Name each project by its outcome, then write its very next step.', href: '#/projects',
     done: (d) => d.projects.some((p) => p.status === 'active') && !projectsWithoutNext(d).length },
-  { n: 8, pillar: 'Organize', title: 'Reference folders, paper and digital', how: 'A–Z folders you can file in and find from in seconds.', href: '#/reference' },
-  { n: 9, pillar: 'Reflect', title: 'A first weekly review', how: 'Get clear, get current, get creative. Then give it a weekly slot on your calendar.', href: '#/review',
+  { n: 8, why: 25, pillar: 'Organize', title: 'Reference folders, paper and digital', how: 'A–Z folders you can file in and find from in seconds.', href: '#/reference' },
+  { n: 9, why: 7, pillar: 'Reflect', title: 'A first weekly review', how: 'Get clear, get current, get creative. Then give it a weekly slot on your calendar.', href: '#/review',
     done: (d) => d.habits.weekly.length > 0 || !!d.settings.lastReviewAt },
-  { n: 10, pillar: 'Engage', title: 'A daily review', how: 'Calendar first, a quick scan for emergencies, then your lists.', href: '#/habits-daily',
+  { n: 10, why: 38, pillar: 'Engage', title: 'A daily review', how: 'Calendar first, a quick scan for emergencies, then your lists.', href: '#/habits-daily',
     done: (d) => d.habits.daily.length > 0 },
 ]
 

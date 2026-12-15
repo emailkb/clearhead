@@ -6,6 +6,10 @@ All notable changes. Dates are when the change landed on `main`.
 
 ### Added
 - **GTD Habits** module (after *The Getting Things Done Workbook*): five pillars holding the ten setup moves, which auto-tick where the app can see them; a 15-statement **self-check** with history; a **daily review** with a 14-day streak; an 8-week weekly-review streak; a nudge on vague next actions ("look into…") in Process and the action editor.
+- **GTD card deck principles**, reworded: a carousel of all 64 on the Coaching page, grouped by the five steps, purpose and mindset; **Export PDF** prints them as a grouped booklet; one a day in the daily review; a **Why** on each habit move; and a launch screen with a random one each time the app opens, with a **What's on your mind?** button that opens capture (stays until you tap, swipe or press a key, never shown for share or capture links).
+
+### Fixed
+- Printing in dark mode no longer puts light text on white paper: print and PDF always use the light palette.
 
 ## 0.3.0 — 2026-11-27
 

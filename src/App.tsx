@@ -27,6 +27,7 @@ import { Engage } from './views/Engage'
 import { Commitments } from './views/Commitments'
 import { Habits } from './habits/Habits'
 import { PostIt } from './components/PostIt'
+import { Splash } from './components/Splash'
 import { useAlarms } from './lib/useAlarms'
 import { sharedText } from './lib/extras'
 import { store } from './lib/store'
@@ -126,6 +127,7 @@ export default function App() {
       <CommandPalette />
       <PostIt />
       <Toasts />
+      <Splash />
     </Shell>
   )
 }
